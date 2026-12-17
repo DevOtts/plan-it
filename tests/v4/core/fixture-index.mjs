@@ -10,6 +10,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

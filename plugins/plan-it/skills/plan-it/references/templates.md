@@ -5,13 +5,72 @@ the headings and section order; scale the *count* of artifacts to the size picke
 at Gate G1 (S / M / L). Bracketed names like `[domain]` are placeholders to rename
 per project.
 
+## OKF frontmatter — every document plan-it generates
+
+Every Markdown document plan-it writes for people or agents is an OKF v0.3 concept
+(Open Knowledge Format, https://okf.md): it starts at line 1 with a YAML frontmatter block, then the
+skeleton below. `index.md`, `log.md`, `README.md`, `SKILL.md` and `CHANGELOG.md` never get one.
+
+```
+---
+type: <Type from the table below>          # required, Title Case
+title: "<display name>"
+description: "<one sentence: what this document is for>"
+tags: [plan-it, <project>, <topic>]
+generated: { by: "plan-it/<version>", at: "<ISO-8601 time>" }
+sources:                                   # optional: what it was derived from
+  - { id: <key>, resource: <path-or-url> }
+x-do-it-run: "<run id>"                    # only inside a do-it run
+x-plan-it-<name>: <value>                  # any plan-it-specific key, always prefixed
+---
+```
+
+| Document | `type` |
+|---|---|
+| `prds/prd-*.md` | `PRD` |
+| `epics/epics-*.md` | `Epic` |
+| `CONTRACT.md` | `Contract` |
+| `KICKOFF.md` | `Kickoff` |
+| `research/SHARED-CONTEXT.md` | `Shared Context` |
+| `docs/01-…` to `docs/07-…`, `docs/feature-<slug>.md` | `Design Doc` |
+| `PLAN-REVIEW.md` | `Plan Review` |
+| `TEST-CONTRACT-REVIEW.md`, a standalone Test Contract file | `Test Contract` |
+| `ENV-FACTS.md` (written by `gate-check preflight`) | `Environment Facts` |
+| `00-program-plan.md` | `Program Plan` |
+| `STATUS.md` (hand-written board; a board rendered by build-it keeps build-it's own header) | `Status Board` |
+| `DECISIONS.md` | `Decision Queue` |
+| `GATE.md` | `Autonomy Gate` |
+| `SESSIONS.md` | `Session Plan` |
+| `GLOSSARY.md` | `Glossary` |
+| `ANAMNESIS.md` | `Anamnesis` |
+| `SCOPE-BRIEF.md` | `Scope Brief` |
+| `research/SHIPPED-LAYERS.md` | `Shipped Layers` |
+| research appendices (`research/stream-*.md`, `_research/NN-*.md`) | `Research Finding` |
+
+The package `README.md` is an index for people and stays without frontmatter.
+
+`status` is the OKF lifecycle only (`draft`, `stable`, `deprecated`); leave it out for `stable`.
+Run outcomes and board states (VERIFIED, IN-PROGRESS …) stay in the body, never in `status`.
+Word the `description` plainly: the planit-guard scans PRD and epic writes, frontmatter included,
+for unbacked "done/complete" claims and literal model IDs. When editing an existing document,
+keep keys you do not know and leave unchanged values as they are.
+
 ---
 
 ## PART A — Spec docs (`docs/`)
 
 ### `01-current-state-and-findings.md` — Diagnosis
-Forensic inventory of what exists today, grounded in code evidence.
+Forensic inventory of what exists today, grounded in code evidence. Every `docs/0N-*.md`
+file starts with the OKF frontmatter (`type: Design Doc`), shown here once:
 ```
+---
+type: Design Doc
+title: "01 — Current state and findings"
+description: "What exists today, with code evidence, and the contradictions the spec resolves."
+tags: [plan-it, design]
+generated: { by: "plan-it/<version>", at: "<ISO-8601 time>" }
+---
+
 1. The N things at a glance (table)
 2. The core problem, quantified (the pain, with numbers)
 3. How each thing works today
@@ -158,6 +217,14 @@ live-grounding pass before freezing, which adds a phase">
 
 ### `CONTRACT.md` — the law (frozen before parallel work)
 ```
+---
+type: Contract
+title: "<project> CONTRACT"
+description: "The frozen shared contract every squad writes its PRDs and epics against."
+tags: [plan-it, contract]
+generated: { by: "plan-it/<version>", at: "<ISO-8601 time>" }
+---
+
 1. Vocabulary (the canonical entities) — for any package that touches config/tunable state, name
    which client-scoped variables it reads or mints, and point at the owning registry; never invent
    a local store when a registry already exists (Engine's own instance:
@@ -209,14 +276,22 @@ Amendments fold cross-cutting squad findings back here so squads can't drift.
 
 ### `KICKOFF.md` — fresh-session orientation
 ```
+---
+type: Kickoff
+title: "<project> KICKOFF"
+description: "Fresh-session orientation: pinning, re-derive step, first slice and locked decisions."
+tags: [plan-it, kickoff]
+generated: { by: "plan-it/<version>", at: "<ISO-8601 time>" }
+---
+
 0. Pinning (PRD §D4 — machine-checkable resume anchor, always first):
    Repo: <absolute repo path> @ <full 40-hex git SHA>
-   State: <absolute repo path>/.plan-it/state.json
+   State: <absolute main-checkout path>/.do-it/plan/state.json (the do-it home; worktrees share it)
    Contract: <path to CONTRACT.md> sha256=<64-hex SHA-256 of CONTRACT.md>
    (if `SESSIONS.md` exists, each session reads only its own row there —
    this file stays the single shared entry point)
 1. Re-derive tally + reconcile from disk (the builder's first instruction):
-   recompute the board from `.plan-it/state.json` + the CONTRACT case table,
+   recompute the board from `.do-it/plan/state.json` + the CONTRACT case table,
    reconcile against every total claimed below; on mismatch, stop and report
    — never build on a stale board (PRD §D5).
 2. What you're building (one line)
@@ -293,7 +368,7 @@ mechanic as the G2 "answer by number" convention already in use>
 Once every Open row is ruled, the answered rows promote into `GATE.md`
 (next) as the build-time autonomy contract — DECISIONS.md is the
 *planning-time* queue, GATE.md is the *build-time* contract; they share
-row content but serve different readers (Fernando during planning vs. the
+row content but serve different readers (the owner during planning vs. the
 orchestrator during build).
 
 ### `GATE.md` — the autonomy contract (build-time)
@@ -403,6 +478,14 @@ Autonomous-draft mode only: recommended answers were already applied and
 marked `[default — contradict if wrong]` inline through the package; this
 file is the one-screen summary plus the copy-paste contradiction mechanic.
 ```
+---
+type: Plan Review
+title: "<project> plan review (G4)"
+description: "The defaults applied in autonomous-draft mode, for one contradict-by-ID round."
+tags: [plan-it, review]
+generated: { by: "plan-it/<version>", at: "<ISO-8601 time>" }
+---
+
 # PLAN-REVIEW.md — <project> gate G4
 
 > Defaults were applied and marked inline. Read this, contradict anything
@@ -460,6 +543,14 @@ run creates new per-run IDs (governance rules, epic IDs, wave numbers).
 
 ### `prds/prd-N-<slug>.md` — per-squad product spec
 ```
+---
+type: PRD
+title: "PRD-N <slug>"
+description: "The squad's product spec: problem, solution design, epics and acceptance criteria."
+tags: [plan-it, prd]
+generated: { by: "plan-it/<version>", at: "<ISO-8601 time>" }
+---
+
 1. Summary (the squad's job in one paragraph)
 2. Problem & goals (what's broken, what we fix, AC themes)
 3. Users & jobs
@@ -472,8 +563,16 @@ run creates new per-run IDs (governance rules, epic IDs, wave numbers).
 ```
 
 ### `epics/epics-N-<slug>.md` — per-squad agile breakdown
-Per epic `E*.*`:
+The file starts with the OKF frontmatter, then one block per epic `E*.*`:
 ```
+---
+type: Epic
+title: "Epics N <slug>"
+description: "The squad's epics, tasks and binding Test Contract cases."
+tags: [plan-it, epic]
+generated: { by: "plan-it/<version>", at: "<ISO-8601 time>" }
+---
+
 **Branch:** epic/<EID>-<slug>   |   **Depends on:** <epics>
 **Wave:** W<n>
 Scope: <one-liner + expansion>
@@ -559,7 +658,8 @@ Read <date> at remote shas: <repo>@<sha>, <repo>@<sha>
 ```
 
 List the last few weeks of `0-done/` entries, the session-ledger cards and the decision
-registers. A proposal in `docs/02-*` that adds a road, layer or registry must cite one of these
+registers. The session ledger is `.agents/history/` at the main checkout: read its `index.md`
+(falling back to `INDEX.md` in a ledger not yet converted) and the cards it links. A proposal in `docs/02-*` that adds a road, layer or registry must cite one of these
 rows with the word "extends", or state "none applies" with a reason.
 
 ## PART C — Sizing cheat-sheet

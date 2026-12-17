@@ -1,6 +1,6 @@
 # Test Contract Review (fixture)
 
-Reviewed-by: Fernando Ott 2026-07-08
+Reviewed-by: Example Owner 2026-07-08
 
 ## Area A (draft cases)
 

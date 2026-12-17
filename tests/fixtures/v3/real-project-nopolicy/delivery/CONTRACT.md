@@ -2,7 +2,7 @@
 
 Freeze fixture for W3.1-2's headline (E1). A real project freezes its contract
 at `delivery/CONTRACT.md` (not plan-it's own `delivery/v3/` dogfood path) and a
-`.plan-it/state.json` sits at the run root. This contract is structurally valid
+`.do-it/plan/state.json` sits at the run root. This contract is structurally valid
 but carries no `## RUN-POLICY` section — exactly the package the v3 arm shipped
 with `freeze` exiting 0 because the hardening only fired in `--dir` mode.
 

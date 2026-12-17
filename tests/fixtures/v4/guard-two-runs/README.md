@@ -5,5 +5,5 @@ both shipped guard copies). `v4.state.json` is frozen (`contract.version:
 "1.0-draft"`) and governs `delivery/v4/` via `run.deliveryRoot`;
 `state.json` is the unfrozen generic covering everything else. A write
 under `delivery/v4/prds/` is ALLOWED (governed by the frozen named run); a
-write under `delivery/other/prds/` is DENIED, naming `.plan-it/state.json`
+write under `delivery/other/prds/` is DENIED, naming `.do-it/plan/state.json`
 — the longest `deliveryRoot` prefix wins.

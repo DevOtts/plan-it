@@ -9,6 +9,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -33,7 +34,7 @@ const edge = (t) => (Array.isArray(t) ? t[0] : t) ?? {};
 
 // T-V4B1-01 — shape: version, initial, 25 states, exactly two finals, every
 // transition target exists.
-assert(machine.version === "5.4.0", `version is "${machine.version}", expected "5.4.0"`);
+assert(machine.version === "5.5.0", `version is "${machine.version}", expected "5.5.0"`);
 assert(machine.initial === "intake", `initial is "${machine.initial}", expected "intake"`);
 const stateNames = Object.keys(machine.states ?? {});
 assert(stateNames.length === 25, `expected exactly 25 states, found ${stateNames.length}: ${stateNames.join(", ")}`);

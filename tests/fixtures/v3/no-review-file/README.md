@@ -6,5 +6,5 @@ Violates: `state.gates.G2.approved === true` but no
 G2_ANSWERED without the review file on disk must be rejected.
 
 Contents:
-- `.plan-it/state.json` — `gates.G2.approved: true`.
+- `.do-it/plan/state.json` — `gates.G2.approved: true`.
 - (deliberately) no `delivery/TEST-CONTRACT-REVIEW.md`.

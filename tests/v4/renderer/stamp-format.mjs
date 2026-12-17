@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // T-V4A1-12 — the five planit-* metas are present and hash-correct.
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';

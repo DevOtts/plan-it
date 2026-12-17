@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // T-V4A3-09 — a numbered list in an embedded markdown file renders as a real <ol><li>,
 // not a bold-prefixed <ul>, once the client markdown parser runs.
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import path from 'node:path';
 import { fixturesRoot, assert, report } from './lib/helpers.mjs';
 import { getClientMdFunctions } from '../../../scripts/build-report.mjs';

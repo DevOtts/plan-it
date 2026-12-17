@@ -11,6 +11,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -46,7 +47,7 @@ function run(args) {
 
 // Half 2 — the state verb's own GLOSSARY.md-at-handoff check.
 function seedRun(root, { machineVersion }) {
-  mkdirSync(join(root, ".plan-it"), { recursive: true });
+  mkdirSync(join(root, ".do-it", "plan"), { recursive: true });
   mkdirSync(join(root, "delivery"), { recursive: true });
   const state = {
     schemaVersion: 1,
@@ -57,7 +58,7 @@ function seedRun(root, { machineVersion }) {
     contract: { version: "1.0", path: "delivery/CONTRACT.md", frozenAt: null },
     history: [],
   };
-  writeFileSync(join(root, ".plan-it", "r.state.json"), JSON.stringify(state, null, 2) + "\n");
+  writeFileSync(join(root, ".do-it", "plan", "r.state.json"), JSON.stringify(state, null, 2) + "\n");
 }
 
 {

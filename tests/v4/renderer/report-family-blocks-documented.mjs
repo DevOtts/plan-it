@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // T-V4A4-02 — all 17 block types each have a required-fields cell and a failure-state cell.
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot, assert, report } from './lib/helpers.mjs';

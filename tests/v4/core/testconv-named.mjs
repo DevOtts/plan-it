@@ -14,6 +14,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { existsSync, mkdtempSync, rmSync, cpSync, readFileSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -42,9 +43,9 @@ function copyFixture() {
   const dir = copyFixture();
   const out = execFileSync("node", [GATECHECK, "testconv", "--dir", dir, "--run", "v4"], { encoding: "utf8" });
   assert(!out.includes("FAIL"), `expected success, got:\n${out}`);
-  const named = JSON.parse(readFileSync(join(dir, ".plan-it", "v4.state.json"), "utf8"));
+  const named = JSON.parse(readFileSync(join(dir, ".do-it", "plan", "v4.state.json"), "utf8"));
   assert(named.testConventions?.registered === true, `expected testConventions.registered:true in v4.state.json, got:\n${JSON.stringify(named.testConventions)}`);
-  assert(!existsSync(join(dir, ".plan-it", "state.json")), "expected .plan-it/state.json to NOT exist (generic never created beside a named one)");
+  assert(!existsSync(join(dir, ".do-it", "plan", "state.json")), "expected .do-it/plan/state.json to NOT exist (generic never created beside a named one)");
   rmSync(dir, { recursive: true, force: true });
 }
 
@@ -53,18 +54,18 @@ function copyFixture() {
   const dir = copyFixture();
   const out = execFileSync("node", [GATECHECK, "testconv", "--dir", dir], { encoding: "utf8" });
   assert(!out.includes("FAIL"), `expected success, got:\n${out}`);
-  const named = JSON.parse(readFileSync(join(dir, ".plan-it", "v4.state.json"), "utf8"));
+  const named = JSON.parse(readFileSync(join(dir, ".do-it", "plan", "v4.state.json"), "utf8"));
   assert(named.testConventions?.registered === true, "expected the single named file to be resolved and written");
-  assert(!existsSync(join(dir, ".plan-it", "state.json")), "expected generic to still be absent");
+  assert(!existsSync(join(dir, ".do-it", "plan", "state.json")), "expected generic to still be absent");
   rmSync(dir, { recursive: true, force: true });
 }
 
 // T-V4B3-03 (second half) — both files present, no --run -> generic written
 {
   const dir = copyFixture();
-  copyFileSync(join(dir, ".plan-it", "v4.state.json"), join(dir, ".plan-it", "state.json"));
+  copyFileSync(join(dir, ".do-it", "plan", "v4.state.json"), join(dir, ".do-it", "plan", "state.json"));
   execFileSync("node", [GATECHECK, "testconv", "--dir", dir], { encoding: "utf8" });
-  const generic = JSON.parse(readFileSync(join(dir, ".plan-it", "state.json"), "utf8"));
+  const generic = JSON.parse(readFileSync(join(dir, ".do-it", "plan", "state.json"), "utf8"));
   assert(generic.testConventions?.registered === true, "expected the generic file to be written when both files coexist (legacy behaviour)");
   rmSync(dir, { recursive: true, force: true });
 }

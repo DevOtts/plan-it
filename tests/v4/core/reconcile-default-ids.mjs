@@ -11,6 +11,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -49,7 +50,7 @@ function run(dir) {
 {
   const dir = mkdtempSync(join(tmpdir(), "planit-defaults-orphans-"));
   cpSync(FIXTURE, dir, { recursive: true });
-  const statePath = join(dir, ".plan-it", "state.json");
+  const statePath = join(dir, ".do-it", "plan", "state.json");
   const state = JSON.parse(readFileSync(statePath, "utf8"));
   state.gates.G2.defaults = [];
   writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");
