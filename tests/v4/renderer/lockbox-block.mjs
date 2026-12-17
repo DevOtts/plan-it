@@ -11,7 +11,7 @@ const manifest = {
   glossary: { path: 'GLOSSARY.md' },
   sections: [
     { heading: 'Lockbox', blocks: [
-      { type: 'lockbox', owner: 'Fernando Ott', date: '2026-09-07', items: ['first item', 'second item', 'third item'] },
+      { type: 'lockbox', owner: 'Example Owner', date: '2026-09-07', items: ['first item', 'second item', 'third item'] },
     ] },
   ],
 };

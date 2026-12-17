@@ -4,8 +4,8 @@
   "run": { "name": "v4", "mode": "autonomous-draft", "goal": "fixture: defaultsApplied in history, gates.G2.defaults empty", "startedAt": "2026-09-07T10:00:00Z" },
   "state": "coherencePass",
   "gates": {
-    "G0": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G1": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
+    "G0": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G1": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
     "G2": { "defaults": [] }
   },
   "contract": { "version": null, "path": null, "frozenAt": null },

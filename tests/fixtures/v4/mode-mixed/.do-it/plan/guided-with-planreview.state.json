@@ -4,11 +4,11 @@
   "run": { "name": "guided-with-planreview", "mode": "guided", "goal": "fixture: guided run whose history visited the autonomous-only planReview", "startedAt": "2026-09-07T10:00:00Z" },
   "state": "freeze",
   "gates": {
-    "G0": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G1": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G2": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G3": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G4": { "approved": true, "owner": "Fernando", "date": "2026-09-07" }
+    "G0": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G1": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G2": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G3": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G4": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" }
   },
   "contract": { "version": null, "path": null, "frozenAt": null },
   "triage": { "verdict": "plan", "measuredAt": "2026-09-07", "measurements": [] },

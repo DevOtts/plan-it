@@ -4,14 +4,14 @@
   "run": { "name": "v4", "mode": "autonomous-draft", "deliveryRoot": "delivery/v4/", "goal": "fixture: G4 approved, no PLAN-REVIEW.md on disk", "startedAt": "2026-09-07T10:00:00Z" },
   "state": "planReview",
   "gates": {
-    "G0": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G1": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G2": { "approved": true, "owner": "Fernando", "date": "2026-09-07", "pendingReview": true, "defaults": [
+    "G0": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G1": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G2": { "approved": true, "owner": "Example Owner", "date": "2026-09-07", "pendingReview": true, "defaults": [
       { "id": "D1", "question": "Which package shape?", "default": "single", "rationale": "smallest coherent shape", "source": "recommended", "contradicted": false },
       { "id": "D2", "question": "Which topology?", "default": "solo", "rationale": "no squads needed", "source": "recommended", "contradicted": true }
     ] },
-    "G3": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G4": { "approved": true, "owner": "Fernando", "date": "2026-09-07", "contradictions": [
+    "G3": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G4": { "approved": true, "owner": "Example Owner", "date": "2026-09-07", "contradictions": [
       { "id": "D2", "note": "owner wants orchestrator+squads instead of solo" }
     ] }
   },

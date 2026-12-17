@@ -13,12 +13,12 @@
   "gates": {
     "G0": {
       "approved": true,
-      "owner": "Fernando Ott",
+      "owner": "Example Owner",
       "date": "2026-09-07"
     },
     "G1": {
       "approved": true,
-      "owner": "Fernando Ott",
+      "owner": "Example Owner",
       "date": "2026-09-07",
       "decisions": {
         "tiering": "mid for dogfood fixture work"

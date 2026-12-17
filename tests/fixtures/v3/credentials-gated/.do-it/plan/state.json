@@ -8,10 +8,10 @@
   "gates": {
     "G2": {
       "approved": true,
-      "owner": "Fernando Ott",
+      "owner": "Example Owner",
       "date": "2026-07-08",
       "credentials": [
-        { "name": "third-party-api-key", "status": "GATED-with-owner", "owner": "Fernando Ott" }
+        { "name": "third-party-api-key", "status": "GATED-with-owner", "owner": "Example Owner" }
       ]
     }
   },

@@ -76,7 +76,7 @@ const REGRESSION_CASES = [
     name: "credentials-gated",
     file: "tests/fixtures/v3/credentials-gated/.do-it/plan/state.json",
     code: 1, // B1 (FD-2) still fires — no TEST-CONTRACT-REVIEW.md in this fixture, same as 3.0.1
-    contains: ["GATED-with-owner (owner: Fernando Ott) — cross-checked in delivery/v3/CONTRACT.md"],
+    contains: ["GATED-with-owner (owner: Example Owner) — cross-checked in delivery/v3/CONTRACT.md"],
   },
   {
     name: "no-review-file",

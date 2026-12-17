@@ -13,12 +13,12 @@
   "gates": {
     "G0": {
       "approved": true,
-      "owner": "Fernando Ott",
+      "owner": "Example Owner",
       "date": "2026-09-07"
     },
     "G1": {
       "approved": true,
-      "owner": "Fernando Ott",
+      "owner": "Example Owner",
       "date": "2026-09-07",
       "decisions": {
         "tiering": "mid for dogfood fixture work"
@@ -37,17 +37,17 @@
         }
       ],
       "approved": true,
-      "owner": "Fernando Ott",
+      "owner": "Example Owner",
       "date": "2026-09-07"
     },
     "G3": {
       "approved": true,
-      "owner": "Fernando Ott",
+      "owner": "Example Owner",
       "date": "2026-09-07"
     },
     "G4": {
       "approved": true,
-      "owner": "Fernando Ott",
+      "owner": "Example Owner",
       "date": "2026-09-07",
       "contradictions": []
     }
@@ -181,7 +181,7 @@
       {
         "md": "delivery/PLAN-REVIEW.md",
         "html": "delivery/PLAN-REVIEW.html",
-        "sha256": "69ddaae47fc86d4317a3019b81c7136bf3fe2406cc38432edfb91256c946132b"
+        "sha256": "f5239f21530a1700eb2557573e5cab9ac9b074174727ca4ed034c8f8ccaa9677"
       },
       {
         "md": "delivery/SCOPE-BRIEF.md",

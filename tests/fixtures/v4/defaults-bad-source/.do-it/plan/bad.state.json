@@ -4,8 +4,8 @@
   "run": { "name": "bad", "mode": "autonomous-draft", "goal": "fixture: a default row with source \"guessed\"", "startedAt": "2026-09-07T10:00:00Z" },
   "state": "coherencePass",
   "gates": {
-    "G0": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G1": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
+    "G0": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G1": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
     "G2": {
       "defaults": [
         { "id": "D1", "question": "Which package shape?", "default": "single", "rationale": "smallest coherent shape", "source": "recommended", "contradicted": false },

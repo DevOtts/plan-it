@@ -12,9 +12,9 @@
   },
   "state": "parallelPlanning",
   "gates": {
-    "G0": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G1": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G2": { "approved": true, "owner": "Fernando", "date": "2026-09-07", "pendingReview": true, "defaults": [
+    "G0": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G1": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G2": { "approved": true, "owner": "Example Owner", "date": "2026-09-07", "pendingReview": true, "defaults": [
       { "id": "D1", "question": "Which package shape?", "default": "single", "rationale": "smallest coherent shape", "source": "recommended", "contradicted": false }
     ] },
     "G4": { "approved": false, "contradictions": [] }

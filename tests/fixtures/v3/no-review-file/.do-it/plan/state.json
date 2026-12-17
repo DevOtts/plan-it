@@ -5,7 +5,7 @@
   "state": "decisionGate",
   "size": "M",
   "shape": 2,
-  "gates": { "G2": { "approved": true, "owner": "Fernando Ott", "date": "2026-07-08" } },
+  "gates": { "G2": { "approved": true, "owner": "Example Owner", "date": "2026-07-08" } },
   "contract": { "version": null, "path": null, "frozenAt": null },
   "artifacts": [],
   "history": [ { "state": "decisionGate", "event": "G2_APPROVED", "at": "2026-07-08T00:00:00Z" } ]

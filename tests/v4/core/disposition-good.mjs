@@ -59,7 +59,7 @@ function run(dir) {
   cpSync(join(ROOT, "tests/fixtures/v4/disposition-malformed"), dir, { recursive: true });
   const statusPath = join(dir, "delivery", "STATUS.md");
   let text = readFileSync(statusPath, "utf8");
-  text = text.replace("deferred: later", "owner-gated: Fernando Ott").replace("0 owner-gated", "1 owner-gated");
+  text = text.replace("deferred: later", "owner-gated: Example Owner").replace("0 owner-gated", "1 owner-gated");
   writeFileSync(statusPath, text);
   const r = run(dir);
   assert(r.code === 0, `expected exit 0 after fixing the disposition cell (recovery), got ${r.code}:\n${r.out}`);

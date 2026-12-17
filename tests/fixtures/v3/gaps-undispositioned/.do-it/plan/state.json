@@ -8,7 +8,7 @@
   "gates": {
     "G3": {
       "approved": true,
-      "owner": "Fernando Ott",
+      "owner": "Example Owner",
       "date": "2026-07-08",
       "knownGaps": [
         { "id": "GAP-1", "desc": "no owner assigned yet for the OAuth connection" }

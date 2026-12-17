@@ -83,7 +83,7 @@ assert(
   isPositiveRow({ run: "node plugins/plan-it/skills/plan-it/scripts/gate-check.mjs reconcile --dir tests/fixtures/v4/foo", desc: "" }) === false,
   "expected a gate-check verb row to classify negative"
 );
-assert(isPositiveRow({ run: "manual: Fernando confirms", desc: "" }) === false, "manual: rows are never positive (the caller skips them before classifying)");
+assert(isPositiveRow({ run: "manual: Example Owner confirms", desc: "" }) === false, "manual: rows are never positive (the caller skips them before classifying)");
 assert(
   isPositiveRow({ run: "node plugins/plan-it/skills/plan-it/scripts/gate-check.mjs adversary <deep>", desc: "asserts something true (positive)" }) === true,
   'expected a "(positive)"-tagged gate-check row to classify positive'

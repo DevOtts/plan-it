@@ -5,7 +5,7 @@
   "state": "freezeGate",
   "size": "M",
   "shape": 2,
-  "gates": { "G1": { "approved": true, "owner": "Fernando Ott", "date": "2026-07-08" } },
+  "gates": { "G1": { "approved": true, "owner": "Example Owner", "date": "2026-07-08" } },
   "casesReviewed": false,
   "contract": { "version": null, "path": "delivery/v3/CONTRACT.md", "frozenAt": null },
   "artifacts": [],
