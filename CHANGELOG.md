@@ -31,14 +31,22 @@ IDs are the one-home items.
 - **OH1-05** The SHIPPED-LAYERS template reads the session ledger at `.agents/history/index.md`, falling
   back to `INDEX.md`. plan-it has no code that reads the ledger; this is the prose the model follows.
 - **OH1-06** Tests: `tests/one-home/one-home.test.mjs` (legacy-only, migrated, fresh, R5 READINESS-only,
-  archive/runs in both layouts, git worktree shares the main home, guard in both layouts, brand, frontmatter
-  stripping) and `tests/one-home/grep-gate.test.mjs` (no shipped file writes to `.plan-it/` or `.taskstate/`
-  outside legacy-compat code). Both run in the contract judge.
+  archive/runs in both layouts, git worktree shares the main home, a sub-directory contract stays v2 inside a
+  repo, `DO_IT_PROJECT_DIR` and host project-dir anchoring, guard in both layouts, brand, frontmatter
+  stripping), `tests/one-home/okf-stamped.test.mjs` (every gate-check verb and status-from-plan give the same
+  verdict on an OKF-stamped package) and `tests/one-home/grep-gate.test.mjs` (no shipped file writes to
+  `.plan-it/` or `.taskstate/` outside legacy-compat code). All run in the contract judge. The static test
+  fixtures moved from `.plan-it/` to `.do-it/plan/`, so the whole contract suite now runs the new layout.
 
 ### Changed
 - SKILL.md, `references/*.md`, README and `machine.json` (`meta.stateFile`, the `state` guard usage) name
   `.do-it/plan/`; the resume command is `gate-check state --dir .`. `.taskstate/<prd>/` in the playbooks is
   now `.do-it/build/state/<prd>/`.
+- A run root found by climbing from a positional `freeze <CONTRACT.md>` must be a checkout toplevel (or
+  outside git): inside a repo every sub-directory resolves to the same home, so a freestanding contract in a
+  sub-directory stays v2 as before. With no `--dir`, the resolver's own anchor applies (`DO_IT_PROJECT_DIR`,
+  else the current directory); the guard anchors at `DO_IT_PROJECT_DIR`, else the host's project dir, else the
+  hook's `cwd`.
 - `T-E3-11` allows the one vendored relative import (`./lib/do-it-paths.mjs`, itself node: builtins only).
 
 ### Legacy

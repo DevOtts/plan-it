@@ -24,7 +24,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const MACHINE = join(ROOT, "plugins/plan-it/skills/plan-it/machine.json");
 const GATECHECK = join(ROOT, "plugins/plan-it/skills/plan-it/scripts/gate-check.mjs");
 const V3_PIN = join(ROOT, "tests/fixtures/v3/machine.v3.7fcff27.json");
-const GUIDED_FIXTURE = join(ROOT, "tests/fixtures/v4/machine/guided-run/.plan-it/g1.state.json");
+const GUIDED_FIXTURE = join(ROOT, "tests/fixtures/v4/machine/guided-run/.do-it/plan/g1.state.json");
 
 let failed = false;
 function assert(cond, msg) {

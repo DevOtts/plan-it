@@ -115,15 +115,19 @@ try {
   // resolver's active folder, then the new folder, then every legacy folder (so
   // a deliverable stays protected in a migrated AND an un-migrated project). The
   // resolver is imported lazily inside the try, so a missing copy fails open.
+  // Anchor (one-home CONTRACT §2): DO_IT_PROJECT_DIR (read by the resolver), else this host's project dir,
+  // else the hook's cwd — so a session that cd'd into a nested repo still guards its own run.
+  const hostProject = !process.env.DO_IT_PROJECT_DIR && process.env.CLAUDE_PROJECT_DIR ? process.env.CLAUDE_PROJECT_DIR : null;
+  const runRoot = resolve(cwd, process.env.DO_IT_PROJECT_DIR || hostProject || cwd);
   const planDirs = [];
   try {
     const dip = await import("../lib/do-it-paths.mjs");
-    const o = { project: cwd, cwd };
+    const o = hostProject ? { project: hostProject, cwd } : { cwd };
     planDirs.push(dip.stageDirActive("plan", o).dir, dip.stageDir("plan", o), ...dip.legacyDirs("plan", o));
   } catch {
     /* resolver unavailable: fall back to the project-local folders below */
   }
-  planDirs.push(join(cwd, ".do-it", "plan"), join(cwd, ".plan-it")); // one-home: legacy-compat
+  planDirs.push(join(runRoot, ".do-it", "plan"), join(runRoot, ".plan-it")); // one-home: legacy-compat
   const seen = new Set();
   const dirs = planDirs.filter((d) => {
     let k = resolve(d);
@@ -167,7 +171,7 @@ try {
       }
       const dr = st?.run?.deliveryRoot;
       if (!dr) continue;
-      const prefix = resolve(cwd, dr);
+      const prefix = resolve(runRoot, dr);
       const prefixWithSlash = prefix.endsWith("/") ? prefix : `${prefix}/`;
       if ((absFile === prefix || absFile.startsWith(prefixWithSlash)) && prefix.length > bestLen) {
         best = p;

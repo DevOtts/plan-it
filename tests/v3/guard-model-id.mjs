@@ -38,8 +38,8 @@ function runGuard(hookInput) {
 // reason for any deny below — and so compliant writes actually reach ALLOW.
 function frozenCwd() {
   const dir = mkdtempSync(join(tmpdir(), "planit-modelid-"));
-  mkdirSync(join(dir, ".plan-it"), { recursive: true });
-  writeFileSync(join(dir, ".plan-it", "state.json"), JSON.stringify({ contract: { version: "1.0" } }));
+  mkdirSync(join(dir, ".do-it", "plan"), { recursive: true });
+  writeFileSync(join(dir, ".do-it", "plan", "state.json"), JSON.stringify({ contract: { version: "1.0" } }));
   return dir;
 }
 

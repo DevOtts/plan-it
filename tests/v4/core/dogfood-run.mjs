@@ -6,7 +6,7 @@
  * draft and final CONTRACT headers, `handoff` (embedded glossary + mirror
  * `--require-html`) and standalone `mirror --dir --require-html` /
  * `glossary` all exit 0 against the real stamped twins, `archive dogfood`
- * moves the done run to `.plan-it/done/`, and `runs` shows it archived.
+ * moves the done run to `.do-it/plan/done/`, and `runs` shows it archived.
  *
  * Negative half: deleting GLOSSARY.md fails handoff (C-E10-02); flipping one
  * byte of KICKOFF.md fails handoff ESCALATED (C-E2-07) — not plain
@@ -31,7 +31,7 @@ import { tmpdir } from "node:os";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const GATECHECK = join(ROOT, "plugins/plan-it/skills/plan-it/scripts/gate-check.mjs");
 const FIXTURE = join(ROOT, "tests/fixtures/v4/dogfood-project");
-const STEPS_DIR = join(FIXTURE, ".plan-it/steps");
+const STEPS_DIR = join(FIXTURE, ".do-it/plan/steps");
 
 let failed = false;
 function assert(cond, msg) {
@@ -50,11 +50,11 @@ function run(args, opts = {}) {
 function freshCopy() {
   const dir = mkdtempSync(join(tmpdir(), "planit-dogfood-run-"));
   cpSync(join(FIXTURE, "delivery"), join(dir, "delivery"), { recursive: true });
-  cpSync(join(FIXTURE, ".plan-it/steps"), join(dir, ".plan-it/steps"), { recursive: true });
+  cpSync(join(FIXTURE, ".do-it/plan/steps"), join(dir, ".do-it/plan/steps"), { recursive: true });
   return dir;
 }
 function setStep(dir, name) {
-  cpSync(join(STEPS_DIR, name), join(dir, ".plan-it/dogfood.state.json"));
+  cpSync(join(STEPS_DIR, name), join(dir, ".do-it/plan/dogfood.state.json"));
 }
 
 // ---- positive: every recorded step resumes -------------------------------
@@ -96,13 +96,13 @@ setStep(dir, "20-handoff.state.json");
   assert(r.code === 0, `expected exit 0 for glossary, got ${r.code}:\n${r.out}`);
 }
 
-// ---- positive: archive dogfood -> .plan-it/done/, runs shows it ----------
+// ---- positive: archive dogfood -> .do-it/plan/done/, runs shows it ----------
 setStep(dir, "21-done.state.json");
 {
   const r = run(["archive", "dogfood", "--dir", dir]);
   assert(r.code === 0, `expected exit 0 for archive dogfood, got ${r.code}:\n${r.out}`);
-  assert(existsSync(join(dir, ".plan-it/done/dogfood.state.json")), "expected .plan-it/done/dogfood.state.json to exist after archive");
-  assert(!existsSync(join(dir, ".plan-it/dogfood.state.json")), "expected the source .plan-it/dogfood.state.json to be gone after archive");
+  assert(existsSync(join(dir, ".do-it/plan/done/dogfood.state.json")), "expected .do-it/plan/done/dogfood.state.json to exist after archive");
+  assert(!existsSync(join(dir, ".do-it/plan/dogfood.state.json")), "expected the source .do-it/plan/dogfood.state.json to be gone after archive");
 }
 {
   const r = run(["runs", "--dir", dir]);
@@ -142,7 +142,7 @@ setStep(dir, "21-done.state.json");
   const neg = freshCopy();
   const st = JSON.parse(readFileSync(join(STEPS_DIR, "20-handoff.state.json"), "utf8"));
   st.contract.version = "1.0-draft";
-  writeFileSync(join(neg, ".plan-it/dogfood.state.json"), JSON.stringify(st, null, 2));
+  writeFileSync(join(neg, ".do-it/plan/dogfood.state.json"), JSON.stringify(st, null, 2));
   const r = run(["state", "--dir", neg, "--run", "dogfood"]);
   assert(r.code !== 0, `expected non-zero exit for state with a draft contract at handoff, got 0:\n${r.out}`);
   assert(r.out.includes("draft contract cannot hand off"), `expected "draft contract cannot hand off":\n${r.out}`);

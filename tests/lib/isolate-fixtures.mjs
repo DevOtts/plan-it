@@ -13,3 +13,7 @@ if (!(cur || '').split(delimiter).includes(TESTS)) {
   process.env.GIT_CEILING_DIRECTORIES = cur ? `${cur}${delimiter}${TESTS}` : TESTS;
 }
 export const TESTS_CEILING = TESTS;
+
+// The resolver's anchors come from the environment too (DO_IT_HOME, DO_IT_PROJECT_DIR, and the host's project dir
+// that the guard hook reads). A test run inside a live session must not inherit the session's values.
+for (const k of ['DO_IT_HOME', 'DO_IT_PROJECT_DIR', 'CLAUDE_PROJECT_DIR']) delete process.env[k];

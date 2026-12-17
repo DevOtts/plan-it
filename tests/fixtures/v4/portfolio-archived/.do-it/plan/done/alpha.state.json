@@ -8,5 +8,5 @@
   "history": [
     { "state": "handoff", "event": "HANDED_OFF", "at": "2026-08-01T18:00:00Z" }
   ],
-  "archive": { "archivedAt": "2026-08-02T09:00:00Z", "from": ".plan-it/alpha.state.json" }
+  "archive": { "archivedAt": "2026-08-02T09:00:00Z", "from": ".do-it/plan/alpha.state.json" }
 }

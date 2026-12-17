@@ -6,5 +6,5 @@ Violates: state.json claims `testConventions.registered: true` but
 re-verify, not silent pass".
 
 Contents:
-- `.plan-it/state.json` — stale `testConventions.registered: true` receipt.
+- `.do-it/plan/state.json` — stale `testConventions.registered: true` receipt.
 - `CLAUDE.md` — no block.

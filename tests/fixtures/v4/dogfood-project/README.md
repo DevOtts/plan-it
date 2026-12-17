@@ -3,9 +3,9 @@
 Consumed by: **T-V4B5-08, T-V4B5-09** (`tests/v4/core/dogfood-run.mjs`).
 
 A complete autonomous-draft delivery package (`delivery/`) plus 22 recorded
-`.plan-it/steps/NN-<state>.state.json` snapshots — one per transition of the
+`.do-it/plan/steps/NN-<state>.state.json` snapshots — one per transition of the
 autonomous-draft path from `intake` through `done` — and the primary
-`.plan-it/dogfood.state.json` positioned at `handoff` (one step short of
+`.do-it/plan/dogfood.state.json` positioned at `handoff` (one step short of
 `done`, so `freeze`/`handoff` can still be exercised against it). Every
 family-kind markdown doc (`CONTRACT.md`, `DECISIONS.md`, `GLOSSARY.md`,
 `KICKOFF.md`, `PLAN-REVIEW.md`, `SCOPE-BRIEF.md`) carries a real stamped
@@ -19,7 +19,7 @@ Positive: every one of the 22 steps resumes correctly via
 header, plain `freeze` accepts the final one; `handoff` (embedded glossary +
 mirror `--require-html`) and standalone `mirror --dir --require-html` /
 `glossary` all exit 0 against the real twins; `archive dogfood` moves the
-`done` run to `.plan-it/done/`; `runs` shows it archived.
+`done` run to `.do-it/plan/done/`; `runs` shows it archived.
 
 Negative: deleting `GLOSSARY.md` fails `handoff` (C-E10-02); flipping one
 byte of `KICKOFF.md` fails `handoff` ESCALATED (C-E2-07) rather than plain

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * T-V4B3-08 — `archive alpha --dir <tmp>` moves a `done` run to
- * `.plan-it/done/alpha.state.json` with `archive.archivedAt`/`from`, the
+ * `.do-it/plan/done/alpha.state.json` with `archive.archivedAt`/`from`, the
  * source is gone, every other key byte-equal.
  * T-V4B3-09 — `archive beta` on a `discovery` run (portfolio/, no --force):
  * ARCHIVE_REFUSED naming the state, file untouched.
- * T-V4B3-10 — `archive alpha` when `.plan-it/done/alpha.state.json` already
+ * T-V4B3-10 — `archive alpha` when `.do-it/plan/done/alpha.state.json` already
  * exists (portfolio-archived/): ARCHIVE_REFUSED naming "exists", neither
  * file changes; `archive beta --force`: usage error naming "no --force".
  *
@@ -50,15 +50,15 @@ function copyFixture(src) {
 // T-V4B3-08
 {
   const dir = copyFixture(PORTFOLIO);
-  const before = JSON.parse(readFileSync(join(dir, ".plan-it", "alpha.state.json"), "utf8"));
+  const before = JSON.parse(readFileSync(join(dir, ".do-it", "plan", "alpha.state.json"), "utf8"));
   const r = run(["archive", "alpha", "--dir", dir]);
   assert(r.code === 0, `expected exit 0, got ${r.code}:\n${r.out}`);
-  const destPath = join(dir, ".plan-it", "done", "alpha.state.json");
+  const destPath = join(dir, ".do-it", "plan", "done", "alpha.state.json");
   assert(existsSync(destPath), `expected ${destPath} to exist`);
-  assert(!existsSync(join(dir, ".plan-it", "alpha.state.json")), "expected the source to be gone");
+  assert(!existsSync(join(dir, ".do-it", "plan", "alpha.state.json")), "expected the source to be gone");
   const after = JSON.parse(readFileSync(destPath, "utf8"));
   assert(typeof after.archive?.archivedAt === "string", "expected archive.archivedAt (ISO string)");
-  assert(after.archive?.from === join(".plan-it", "alpha.state.json"), `expected archive.from ".plan-it/alpha.state.json", got "${after.archive?.from}"`);
+  assert(after.archive?.from === join(".do-it", "plan", "alpha.state.json"), `expected archive.from ".do-it/plan/alpha.state.json", got "${after.archive?.from}"`);
   for (const k of Object.keys(before)) {
     assert(JSON.stringify(after[k]) === JSON.stringify(before[k]), `expected key "${k}" byte-equal after archiving`);
   }
@@ -67,12 +67,12 @@ function copyFixture(src) {
 
 // T-V4B3-09
 {
-  const before = readFileSync(join(PORTFOLIO, ".plan-it", "beta.state.json"), "utf8");
+  const before = readFileSync(join(PORTFOLIO, ".do-it", "plan", "beta.state.json"), "utf8");
   const r = run(["archive", "beta", "--dir", PORTFOLIO]);
   assert(r.code !== 0, `expected non-zero exit, got 0:\n${r.out}`);
   assert(r.out.includes("ARCHIVE_REFUSED"), `expected ARCHIVE_REFUSED:\n${r.out}`);
   assert(r.out.includes("discovery"), `expected the offending state "discovery" named:\n${r.out}`);
-  const after = readFileSync(join(PORTFOLIO, ".plan-it", "beta.state.json"), "utf8");
+  const after = readFileSync(join(PORTFOLIO, ".do-it", "plan", "beta.state.json"), "utf8");
   assert(after === before, "expected beta.state.json to be byte-identical after a refused archive");
 }
 

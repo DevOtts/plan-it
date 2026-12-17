@@ -28,7 +28,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { join, dirname, resolve, basename, relative, isAbsolute, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { stageDirActive } from "./lib/do-it-paths.mjs";
+import { stageDirActive, resolveProject } from "./lib/do-it-paths.mjs";
 
 // do-it one-home (CONTRACT §3/§5): the ONE folder that holds a run root's plan state
 // (state.json, <slug>.state.json, done/, brand.json). New layout: <home>/plan (home = the main
@@ -36,10 +36,14 @@ import { stageDirActive } from "./lib/do-it-paths.mjs";
 // the resolver decides per directory, never per file, and readers and writers both use it.
 const planDirCache = new Map();
 let legacyNoticed = false;
+// root: an explicit run root (--dir, a state file's location) anchors the resolver as the project; null means
+// "no root given": the resolver's own anchor applies (DO_IT_PROJECT_DIR, else the current directory), so a
+// shell that cd'd into a nested repo still finds the session's home (CONTRACT §2, R1).
 export function planDir(root) {
-  const abs = resolve(root);
-  if (planDirCache.has(abs)) return planDirCache.get(abs);
-  const r = stageDirActive("plan", { project: abs, cwd: abs });
+  const abs = root == null ? resolve(process.env.DO_IT_PROJECT_DIR || process.cwd()) : resolve(root);
+  const key = root == null ? `\0default:${abs}` : abs;
+  if (planDirCache.has(key)) return planDirCache.get(key);
+  const r = stageDirActive("plan", root == null ? { cwd: process.cwd() } : { project: abs, cwd: abs });
   // Keep the caller's spelling of the root (macOS /var -> /private/var) when the folder sits under it.
   let real = abs;
   try {
@@ -53,8 +57,20 @@ export function planDir(root) {
     legacyNoticed = true;
     console.error(`legacy folder ${dir} in use — run do-it migrate`);
   }
-  planDirCache.set(abs, dir);
+  planDirCache.set(key, dir);
   return dir;
+}
+
+// resolveRunRoot candidates: inside a git repo every sub-directory resolves to the same home, so only a
+// checkout toplevel (or a directory outside git) may be a run root — a freestanding contract in some
+// sub-directory must never pick up the repo's plan state (it stays v2, as before).
+function isRunRootCandidate(dir) {
+  try {
+    const info = resolveProject({ project: dir, cwd: dir });
+    return !info.git || info.git.top === info.project;
+  } catch {
+    return false;
+  }
 }
 // A state-file path inside a plan dir, new (.do-it/plan/) or legacy (.plan-it/) layout.
 const PLAN_DIR_TAIL_RE = /[\\/](?:\.do-it[\\/]plan|\.plan-it)$/; // one-home: legacy-compat
@@ -242,7 +258,7 @@ function cmdFreeze(rawArgs) {
     // ignoring --run <slug> (unlike the casesReviewed check just above) — a
     // named run's freeze silently read the wrong file (or none) instead of
     // resolving via the same resolveStateFile every other verb uses.
-    const rpState = readState(runRoot || process.cwd(), runSlug);
+    const rpState = readState(runRoot || null, runSlug);
     if (rpState?.gates?.G1?.decisions) for (const f of checkRunPolicySeeded(text, rpState)) fail(f);
   }
   if (failures.length === 0) {
@@ -1662,7 +1678,7 @@ function resolveRunRoot(contractPath) {
   for (const suffix of ["/delivery/CONTRACT.md", "/delivery/v3/CONTRACT.md"]) {
     if (p.endsWith(suffix)) {
       const root = p.slice(0, -suffix.length);
-      return existsSync(join(planDir(root), "state.json")) ? root : null;
+      return isRunRootCandidate(root) && existsSync(join(planDir(root), "state.json")) ? root : null;
     }
   }
   // v4 D-B5: a CONTRACT at <root>/<deliveryRoot>/CONTRACT.md — climb from the
@@ -1674,8 +1690,8 @@ function resolveRunRoot(contractPath) {
   const contractDir = dirname(p);
   let cur = contractDir;
   for (let i = 0; i < 8; i++) {
-    const planItDir = planDir(cur);
-    if (existsSync(planItDir)) {
+    const planItDir = isRunRootCandidate(cur) ? planDir(cur) : null;
+    if (planItDir && existsSync(planItDir)) {
       let entries = [];
       try {
         entries = readdirSync(planItDir).filter((e) => STATE_FILE_NAME_RE.test(e));
@@ -2702,13 +2718,14 @@ function cmdArchive(rawArgs) {
     fail("archive: no --force: finish the run or record a triage verdict, then retry");
     return finish(label);
   }
-  const root = dirRaw ? resolve(dirRaw) : process.cwd();
+  const rootArg = dirRaw ? resolve(dirRaw) : null;
+  const root = rootArg ?? process.cwd();
   const slug = rest[0];
   if (!slug) {
     fail("archive: usage: gate-check archive <slug> [--dir <repo-root>]");
     return finish(label);
   }
-  const srcPath = join(planDir(root), `${slug}.state.json`);
+  const srcPath = join(planDir(rootArg), `${slug}.state.json`);
   if (!existsSync(srcPath)) {
     fail(`archive: no such state file: ${srcPath}`);
     return finish(label);
@@ -2724,7 +2741,7 @@ function cmdArchive(rawArgs) {
     fail(`ARCHIVE_REFUSED: refuses to archive a run in state ${state.state} (C-E9-05)`);
     return finish(label);
   }
-  const doneDir = join(planDir(root), "done");
+  const doneDir = join(planDir(rootArg), "done");
   const destPath = join(doneDir, `${slug}.state.json`);
   if (existsSync(destPath)) {
     fail(`ARCHIVE_REFUSED: ${destPath} exists`);
@@ -2747,9 +2764,8 @@ function cmdRuns(rawArgs) {
     fail(`runs: ${dirErr}`);
     return finish(label);
   }
-  const root = dir ?? process.cwd();
   const jsonMode = rest.includes("--json");
-  const planItDir = planDir(root);
+  const planItDir = planDir(dir ?? null);
   const doneDir = join(planItDir, "done");
   const rows = [];
   const errors = [];
@@ -2795,7 +2811,7 @@ function cmdRuns(rawArgs) {
     process.exit(errors.length > 0 ? 1 : 0);
   }
   if (rows.length === 0 && errors.length === 0) {
-    console.log(`no plan-it runs under ${root}`);
+    console.log(`no plan-it runs under ${dir ?? process.cwd()}`);
   } else {
     console.log("slug | state | mode | contract | last transition | deliveryRoot | archived");
     for (const r of rows) {

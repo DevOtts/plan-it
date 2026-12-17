@@ -41,11 +41,11 @@ function assert(cond, msg) {
 
 // T-V4B2-05
 {
-  const bad = run(["state", "tests/fixtures/v4/defaults-bad-source/.plan-it/bad.state.json"]);
+  const bad = run(["state", "tests/fixtures/v4/defaults-bad-source/.do-it/plan/bad.state.json"]);
   assert(bad.code !== 0, `expected non-zero exit for a "guessed" default row, got 0:\n${bad.out}`);
   assert(bad.out.includes("C-E7-07") && bad.out.includes("D2"), `expected "C-E7-07" and row id "D2" in output:\n${bad.out}`);
 
-  const good = run(["state", "tests/fixtures/v4/defaults-bad-source/.plan-it/good.state.json"]);
+  const good = run(["state", "tests/fixtures/v4/defaults-bad-source/.do-it/plan/good.state.json"]);
   assert(good.code === 0, `expected exit 0 when every default row is "recommended", got ${good.code}:\n${good.out}`);
 }
 
@@ -68,26 +68,26 @@ function assert(cond, msg) {
 
 // T-V4B2-10
 {
-  const auto = run(["state", "tests/fixtures/v4/mode-mixed/.plan-it/autonomous-with-decisiongate.state.json"]);
+  const auto = run(["state", "tests/fixtures/v4/mode-mixed/.do-it/plan/autonomous-with-decisiongate.state.json"]);
   assert(auto.code !== 0, `expected non-zero exit for autonomous-draft + decisionGate in history, got 0:\n${auto.out}`);
   assert(auto.out.includes("C-E7-06") && auto.out.includes("decisionGate"), `expected "C-E7-06" and "decisionGate" named in output:\n${auto.out}`);
 
-  const guided = run(["state", "tests/fixtures/v4/mode-mixed/.plan-it/guided-with-planreview.state.json"]);
+  const guided = run(["state", "tests/fixtures/v4/mode-mixed/.do-it/plan/guided-with-planreview.state.json"]);
   assert(guided.code !== 0, `expected non-zero exit for guided + planReview in history, got 0:\n${guided.out}`);
   assert(guided.out.includes("C-E7-06") && guided.out.includes("planReview"), `expected "C-E7-06" and "planReview" named in output:\n${guided.out}`);
 }
 
 // T-V4B2-11
 {
-  const recovery = run(["state", "tests/fixtures/v4/contradiction-recovery/.plan-it/v4.state.json"]);
+  const recovery = run(["state", "tests/fixtures/v4/contradiction-recovery/.do-it/plan/v4.state.json"]);
   assert(recovery.code === 0, `expected exit 0 for a single REVIEW_CONTRADICTED recovery loop, got ${recovery.code}:\n${recovery.out}`);
   assert(recovery.out.includes("AMENDMENT"), `expected the recovery edge (AMENDMENT) listed among next events:\n${recovery.out}`);
 
-  const escalated = run(["state", "tests/fixtures/v4/contradiction-twice/.plan-it/escalated.state.json"]);
+  const escalated = run(["state", "tests/fixtures/v4/contradiction-twice/.do-it/plan/escalated.state.json"]);
   assert(escalated.code === 0, `expected exit 0 when the twice-contradicted default is escalated with a card, got ${escalated.code}:\n${escalated.out}`);
   assert(escalated.out.includes("ESCALATED: D1 → cards/D1-escalation.md"), `expected the ESCALATED line in stdout:\n${escalated.out}`);
 
-  const noCard = run(["state", "tests/fixtures/v4/contradiction-twice/.plan-it/no-card.state.json"]);
+  const noCard = run(["state", "tests/fixtures/v4/contradiction-twice/.do-it/plan/no-card.state.json"]);
   assert(noCard.code !== 0, `expected non-zero exit when contradicted twice without a card, got 0:\n${noCard.out}`);
   assert(
     noCard.out.includes("contradicted twice without ESCALATED card — never re-default"),

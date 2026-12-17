@@ -261,8 +261,8 @@ function guardCwd(contractVersion) {
   const dir = mkdtempSync(join(tmpdir(), "planit-"));
   const state = JSON.parse(readFileSync(join(FIX, "state-valid.json"), "utf8"));
   state.contract.version = contractVersion;
-  execSync(`mkdir -p "${join(dir, ".plan-it")}"`);
-  writeFileSync(join(dir, ".plan-it", "state.json"), JSON.stringify(state));
+  execSync(`mkdir -p "${join(dir, ".do-it", "plan")}"`);
+  writeFileSync(join(dir, ".do-it", "plan", "state.json"), JSON.stringify(state));
   return dir;
 }
 
@@ -293,8 +293,8 @@ t("T-E6-04", "guard fails open when no plan state file exists (.do-it/plan/ or l
 
 t("T-E6-05", "guard fails open on malformed state.json", () => {
   const cwd = mkdtempSync(join(tmpdir(), "planit-"));
-  execSync(`mkdir -p "${join(cwd, ".plan-it")}"`);
-  writeFileSync(join(cwd, ".plan-it", "state.json"), "{not json");
+  execSync(`mkdir -p "${join(cwd, ".do-it", "plan")}"`);
+  writeFileSync(join(cwd, ".do-it", "plan", "state.json"), "{not json");
   const out = runGuard({ tool_name: "Write", cwd, tool_input: { file_path: join(cwd, "prds/prd-1.md") } });
   assert(out === "", `expected allow (no output), got: ${out}`);
 });
@@ -437,7 +437,7 @@ t("T-A3-A2", "testconv exits 2 (needs-human-input) with the research→ask→REG
 });
 
 t("T-A3-A3", "state flags a stale test-conventions receipt (registered:true but block deleted)", () => {
-  const r = gc(["state", join(FIX3, "conventions-stale", ".plan-it", "state.json")]);
+  const r = gc(["state", join(FIX3, "conventions-stale", ".do-it", "plan", "state.json")]);
   assert(r.code === 1, `expected exit 1, got ${r.code}: ${r.out}`);
   assert(/stale/i.test(r.out) && /re-verify, not silent pass/.test(r.out), `does not flag the stale receipt: ${r.out}`);
 });
@@ -467,13 +467,13 @@ t("T-A4-03", "reconcile flags an epic with zero contract cases (C-W5-03)", () =>
 });
 
 t("T-A4-B1", "state rejects G2 approved without TEST-CONTRACT-REVIEW.md on disk", () => {
-  const r = gc(["state", join(FIX3, "no-review-file", ".plan-it", "state.json")]);
+  const r = gc(["state", join(FIX3, "no-review-file", ".do-it", "plan", "state.json")]);
   assert(r.code === 1, `expected exit 1, got ${r.code}: ${r.out}`);
   assert(/B1 \(FD-2\)/.test(r.out), `does not name case B1: ${r.out}`);
 });
 
 t("T-A4-B2", "state rejects a review file lacking the Reviewed-by user-ack line", () => {
-  const r = gc(["state", join(FIX3, "review-no-ack", ".plan-it", "state.json")]);
+  const r = gc(["state", join(FIX3, "review-no-ack", ".do-it", "plan", "state.json")]);
   assert(r.code === 1, `expected exit 1, got ${r.code}: ${r.out}`);
   assert(/B2 \(FD-2\)/.test(r.out) && /Reviewed-by/.test(r.out), `does not name case B2 / the ack grammar: ${r.out}`);
 });
