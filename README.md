@@ -88,6 +88,11 @@ Claude Code the skill can also drive the `Agent` tool for its research and
 squad fan-outs — the full parallel experience. *(Skills-CLI alternative:
 `npx skills add DevOtts/plan-it -a claude-code`.)*
 
+**Slash menu with do-it.** If the do-it conductor plugin is installed and enabled, a `SessionStart` hook
+hides `/plan-it` from the slash menu, because do-it offers the same stage as `/do-it:plan-it`. Without do-it
+the command stays visible. It only edits the installed plugin cache, never a dev checkout. Force either way
+with `IT_COMPANION_MENU=show` or `IT_COMPANION_MENU=hide`.
+
 ### Cursor
 
 ```sh

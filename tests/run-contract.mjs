@@ -360,9 +360,9 @@ t("T-E4-01", "SKILL.md wires the deterministic core + keeps attribution", () => 
 });
 
 // ---------- E5: packaging ----------
-t("T-E5-01", "plugin.json version is 5.3.0 and hooks.json is valid", () => {
+t("T-E5-01", "plugin.json version is 5.4.0 and hooks.json is valid", () => {
   const pj = JSON.parse(readFileSync(join(ROOT, "plugins/plan-it/.claude-plugin/plugin.json"), "utf8"));
-  assert(pj.version === "5.3.0", `version is ${pj.version}`);
+  assert(pj.version === "5.4.0", `version is ${pj.version}`);
   const hooks = JSON.parse(readFileSync(join(ROOT, "plugins/plan-it/hooks/hooks.json"), "utf8"));
   const pre = hooks.hooks?.PreToolUse;
   assert(Array.isArray(pre) && pre.length > 0, "no PreToolUse hooks declared");
@@ -662,7 +662,7 @@ function printSection(label, { pending, manual, outcomes }) {
 // ---------- do-it 1.1 (L1 claim ledger, V1 grounding preflight, K2-03 doc-it-missing) ----------
 // node:test suites; a skipped case (doc-it CLI absent) prints IMPLEMENTED-NOT-VERIFIED and is not a pass.
 t("T-L1/V1/K2", "claims, preflight and doc-it-missing node:test suites all pass", () => {
-  const r = spawnSync("node", ["--test", "--test-reporter=tap", "tests/claims/*.test.mjs", "tests/preflight/*.test.mjs", "tests/doc-it-missing/*.test.mjs"], { cwd: ROOT, encoding: "utf8" });
+  const r = spawnSync("node", ["--test", "--test-reporter=tap", "tests/claims/*.test.mjs", "tests/preflight/*.test.mjs", "tests/doc-it-missing/*.test.mjs", "tests/plugin/menu-visibility.test.mjs"], { cwd: ROOT, encoding: "utf8" });
   assert(r.status === 0, `node --test failed:\n${(r.stdout + r.stderr).slice(-1500)}`);
   // node --test exits 0 with skips: parse them, a skipped case is not a pass (D2).
   const out = r.stdout + r.stderr;
