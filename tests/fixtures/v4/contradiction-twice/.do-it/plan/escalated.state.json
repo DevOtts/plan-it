@@ -4,13 +4,13 @@
   "run": { "name": "escalated", "mode": "autonomous-draft", "goal": "fixture: default D1 contradicted twice, escalated with a card on disk", "startedAt": "2026-09-07T10:00:00Z" },
   "state": "parallelPlanning",
   "gates": {
-    "G0": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G1": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G2": { "approved": true, "owner": "Fernando", "date": "2026-09-07", "pendingReview": true, "defaults": [
+    "G0": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G1": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G2": { "approved": true, "owner": "Example Owner", "date": "2026-09-07", "pendingReview": true, "defaults": [
       { "id": "D1", "question": "Which topology?", "default": "solo", "rationale": "no squads needed", "source": "recommended", "contradicted": true }
     ] },
-    "G3": { "approved": true, "owner": "Fernando", "date": "2026-09-07" },
-    "G4": { "approved": true, "owner": "Fernando", "date": "2026-09-07", "contradictions": [
+    "G3": { "approved": true, "owner": "Example Owner", "date": "2026-09-07" },
+    "G4": { "approved": true, "owner": "Example Owner", "date": "2026-09-07", "contradictions": [
       { "id": "D1", "note": "first contradiction: owner wants orchestrator+squads" },
       { "id": "D1", "note": "second contradiction: owner changed their mind again", "escalated": true, "card": "cards/D1-escalation.md" }
     ] }

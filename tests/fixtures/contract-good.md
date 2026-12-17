@@ -26,4 +26,4 @@ All epic tests green, merged to main, STATUS board updated.
 
 ## Changelog
 
-- v1.0 (2026-07-04, Fernando) — initial freeze.
+- v1.0 (2026-07-04, Example Owner) — initial freeze.

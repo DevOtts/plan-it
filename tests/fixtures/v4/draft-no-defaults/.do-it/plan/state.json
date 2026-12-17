@@ -10,7 +10,7 @@
   "gates": {
     "G1": {
       "approved": true,
-      "owner": "Fernando",
+      "owner": "Example Owner",
       "date": "2026-09-07",
       "decisions": {
         "tiering": "top for coordinator, low for mechanical"
@@ -18,7 +18,7 @@
     },
     "G2": {
       "approved": true,
-      "owner": "Fernando",
+      "owner": "Example Owner",
       "date": "2026-09-07",
       "defaults": []
     }

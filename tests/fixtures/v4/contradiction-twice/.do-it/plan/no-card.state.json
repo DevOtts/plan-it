@@ -11,17 +11,17 @@
   "gates": {
     "G0": {
       "approved": true,
-      "owner": "Fernando",
+      "owner": "Example Owner",
       "date": "2026-09-07"
     },
     "G1": {
       "approved": true,
-      "owner": "Fernando",
+      "owner": "Example Owner",
       "date": "2026-09-07"
     },
     "G2": {
       "approved": true,
-      "owner": "Fernando",
+      "owner": "Example Owner",
       "date": "2026-09-07",
       "pendingReview": true,
       "defaults": [
@@ -37,12 +37,12 @@
     },
     "G3": {
       "approved": true,
-      "owner": "Fernando",
+      "owner": "Example Owner",
       "date": "2026-09-07"
     },
     "G4": {
       "approved": true,
-      "owner": "Fernando",
+      "owner": "Example Owner",
       "date": "2026-09-07",
       "contradictions": [
         {

@@ -5,8 +5,8 @@
   "state": "backboneFreeze",
   "casesReviewed": false,
   "gates": {
-    "G1": { "approved": true, "owner": "Fernando", "date": "2026-09-07", "decisions": { "tiering": "top for coordinator, low for mechanical" } },
-    "G2": { "approved": true, "owner": "Fernando", "date": "2026-09-07", "defaults": [
+    "G1": { "approved": true, "owner": "Example Owner", "date": "2026-09-07", "decisions": { "tiering": "top for coordinator, low for mechanical" } },
+    "G2": { "approved": true, "owner": "Example Owner", "date": "2026-09-07", "defaults": [
       { "id": "D1", "question": "Which package shape?", "default": "single", "rationale": "smallest coherent shape", "source": "recommended", "contradicted": false }
     ] }
   },

@@ -6,7 +6,7 @@
   "size": "M",
   "shape": 2,
   "gates": {
-    "G1": { "approved": true, "owner": "Fernando Ott", "date": "2026-07-08" }
+    "G1": { "approved": true, "owner": "Example Owner", "date": "2026-07-08" }
   },
   "contract": { "version": null, "path": null, "frozenAt": null },
   "artifacts": [],

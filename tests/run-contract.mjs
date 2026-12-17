@@ -60,7 +60,7 @@ const EXPECTED_STATES = [
   "backboneFreeze", "parallelPlanning", "verify", "handoff", "done",
 ];
 
-// AMD-1 (2026-07-08, approved Fernando Ott — delivery/decisions.md:44,
+// AMD-1 (2026-07-08, approved Example Owner — delivery/decisions.md:44,
 // CONTRACT.md:45): the LIVE machine.json is an additive-only structural
 // superset of the byte-pinned v2 regression copy
 // tests/fixtures/v2/machine.v2.fc6abc8.json, verified by `gate-check
