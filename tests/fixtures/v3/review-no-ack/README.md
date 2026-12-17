@@ -6,4 +6,4 @@ Violates: `delivery/TEST-CONTRACT-REVIEW.md` is present but lacks the
 
 Contents:
 - `delivery/TEST-CONTRACT-REVIEW.md` — no ack line.
-- `.plan-it/state.json` — `gates.G2.approved: true`.
+- `.do-it/plan/state.json` — `gates.G2.approved: true`.

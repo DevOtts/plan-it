@@ -37,7 +37,7 @@ function readText(rel) {
 // C-E2-04 brand-detection — all three brand sources coexist in brand-triple-hit.
 {
   const base = path.join(fixturesRoot, 'brand-triple-hit');
-  assert(fs.existsSync(path.join(base, '.plan-it', 'brand.json')), 'C-E2-04: .plan-it/brand.json present');
+  assert(fs.existsSync(path.join(base, '.do-it', 'plan', 'brand.json')), 'C-E2-04: .do-it/plan/brand.json present');
   assert(fs.existsSync(path.join(base, 'assets', 'brand', 'brand.json')), 'C-E2-04: assets/brand/brand.json present');
   assert(fs.existsSync(path.join(base, 'assets', 'brand', 'GUIDE.md')), 'C-E2-04: a markdown guideline present');
 }

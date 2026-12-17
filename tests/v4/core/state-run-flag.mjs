@@ -56,37 +56,37 @@ function assert(cond, msg) {
 const REGRESSION_CASES = [
   {
     name: "gaps-undispositioned",
-    file: "tests/fixtures/v3/gaps-undispositioned/.plan-it/state.json",
+    file: "tests/fixtures/v3/gaps-undispositioned/.do-it/plan/state.json",
     code: 1,
     contains: ['G3 known-gap 1 ("GAP-1"): disposition missing — every gap needs fix, waive, or case-ify (EC-B7)'],
   },
   {
     name: "gaps-dispositioned",
-    file: "tests/fixtures/v3/gaps-dispositioned/.plan-it/state.json",
+    file: "tests/fixtures/v3/gaps-dispositioned/.do-it/plan/state.json",
     code: 0,
     contains: ["state: freezeGate — Delivery gate", "next events: G3_APPROVED"],
   },
   {
     name: "credentials-unprocured",
-    file: "tests/fixtures/v3/credentials-unprocured/.plan-it/state.json",
+    file: "tests/fixtures/v3/credentials-unprocured/.do-it/plan/state.json",
     code: 1,
     contains: ['credential "third-party-api-key": status "unprocured" — must be procured or GATED-with-owner'],
   },
   {
     name: "credentials-gated",
-    file: "tests/fixtures/v3/credentials-gated/.plan-it/state.json",
+    file: "tests/fixtures/v3/credentials-gated/.do-it/plan/state.json",
     code: 1, // B1 (FD-2) still fires — no TEST-CONTRACT-REVIEW.md in this fixture, same as 3.0.1
     contains: ["GATED-with-owner (owner: Fernando Ott) — cross-checked in delivery/v3/CONTRACT.md"],
   },
   {
     name: "no-review-file",
-    file: "tests/fixtures/v3/no-review-file/.plan-it/state.json",
+    file: "tests/fixtures/v3/no-review-file/.do-it/plan/state.json",
     code: 1,
     contains: ["B1 (FD-2): gates.G2.approved is true but"],
   },
   {
     name: "review-no-ack",
-    file: "tests/fixtures/v3/review-no-ack/.plan-it/state.json",
+    file: "tests/fixtures/v3/review-no-ack/.do-it/plan/state.json",
     code: 1,
     contains: ['lacks the "Reviewed-by: <name> <date>" acknowledgment line'],
   },

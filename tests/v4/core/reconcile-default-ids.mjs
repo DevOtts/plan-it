@@ -50,7 +50,7 @@ function run(dir) {
 {
   const dir = mkdtempSync(join(tmpdir(), "planit-defaults-orphans-"));
   cpSync(FIXTURE, dir, { recursive: true });
-  const statePath = join(dir, ".plan-it", "state.json");
+  const statePath = join(dir, ".do-it", "plan", "state.json");
   const state = JSON.parse(readFileSync(statePath, "utf8"));
   state.gates.G2.defaults = [];
   writeFileSync(statePath, JSON.stringify(state, null, 2) + "\n");

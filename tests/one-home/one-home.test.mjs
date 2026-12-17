@@ -171,3 +171,68 @@ test('OH-11 build-report renders an OKF document without its frontmatter; plain 
   const hr = '---\nnot frontmatter\n---\nbody\n';
   assert.equal(stripFrontmatter(hr), hr, 'a block without type is not frontmatter');
 });
+
+// ---- inside real git repos (no test ceiling): the resolver anchors at the main checkout ----------------------
+const NOCEIL = { ...ENV, GIT_CEILING_DIRECTORIES: '' };
+function gitRepo() {
+  const main = tmp('planit-onehome-repo-');
+  const git = (args, cwd = main) => execFileSync('git', args, { cwd, env: NOCEIL, stdio: 'pipe' });
+  git(['init', '-q']);
+  git(['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'init']);
+  return { main, git };
+}
+const gcIn = (args, cwd, env = NOCEIL) => {
+  const r = spawnSync('node', [GATECHECKS[0], ...args], { cwd, encoding: 'utf8', env });
+  return { code: r.status, out: r.stdout + r.stderr };
+};
+
+test('OH-12 a freestanding contract in a repo sub-directory stays v2; the repo-root contract is run-backed', () => {
+  const { main } = gitRepo();
+  write(join(main, '.do-it', 'plan', 'state.json'), stateJson()); // no casesReviewed
+  const good = readFileSync(join(ROOT, 'tests', 'fixtures', 'contract-good.md'), 'utf8');
+  write(join(main, 'sub', 'delivery', 'CONTRACT.md'), good);
+  write(join(main, 'delivery', 'CONTRACT.md'), good);
+  const sub = gcIn(['freeze', join(main, 'sub', 'delivery', 'CONTRACT.md')], main);
+  assert.equal(sub.code, 0, `sub-directory contract must stay v2:\n${sub.out}`);
+  const top = gcIn(['freeze', join(main, 'delivery', 'CONTRACT.md')], main);
+  assert.equal(top.code, 1, top.out);
+  assert.match(top.out, /C-W1-03/);
+});
+
+test('OH-13 testconv and archive from a linked worktree write the main checkout home', () => {
+  const { main, git } = gitRepo();
+  const wt = join(tmp('planit-onehome-wt2-'), 'wt');
+  git(['worktree', 'add', '-q', wt]);
+  const t = gcIn(['testconv', '--dir', wt, '--decline'], wt);
+  assert.equal(t.code, 0, t.out);
+  assert.ok(existsSync(join(main, '.do-it', 'plan', 'state.json')), 'state written to the shared home');
+  assert.equal(existsSync(join(wt, '.do-it')), false, 'nothing written in the worktree');
+  write(join(main, '.do-it', 'plan', 'r2.state.json'), stateJson({ state: 'done' }));
+  const a = gcIn(['archive', 'r2', '--dir', wt], wt);
+  assert.equal(a.code, 0, a.out);
+  assert.ok(existsSync(join(main, '.do-it', 'plan', 'done', 'r2.state.json')));
+});
+
+test('OH-14 with no --dir, DO_IT_PROJECT_DIR anchors the plan folder (a cd into another folder does not move it)', () => {
+  const proj = tmp();
+  const elsewhere = tmp();
+  write(join(proj, '.do-it', 'plan', 'mine.state.json'), stateJson({ state: 'done' }));
+  const r = gcIn(['runs', '--json'], elsewhere, { ...ENV, DO_IT_PROJECT_DIR: proj });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /"mine"/);
+});
+
+test('OH-15 the guard anchors at the host project dir when the hook cwd is a nested folder', () => {
+  const proj = tmp();
+  write(join(proj, '.do-it', 'plan', 'state.json'), stateJson());
+  const nested = join(proj, 'services', 'api');
+  mkdirSync(nested, { recursive: true });
+  for (const G of GUARDS) {
+    const r = spawnSync('node', [G], {
+      encoding: 'utf8',
+      env: { ...ENV, CLAUDE_PROJECT_DIR: proj },
+      input: JSON.stringify({ tool_name: 'Write', cwd: nested, tool_input: { file_path: join(proj, 'delivery', 'prds', 'prd-1.md'), content: 'x' } }),
+    });
+    assert.match(r.stdout, /"deny"/, G);
+  }
+});

@@ -36,6 +36,18 @@ x-plan-it-<name>: <value>                  # any plan-it-specific key, always pr
 | `PLAN-REVIEW.md` | `Plan Review` |
 | `TEST-CONTRACT-REVIEW.md`, a standalone Test Contract file | `Test Contract` |
 | `ENV-FACTS.md` (written by `gate-check preflight`) | `Environment Facts` |
+| `00-program-plan.md` | `Program Plan` |
+| `STATUS.md` (hand-written board; a board rendered by build-it keeps build-it's own header) | `Status Board` |
+| `DECISIONS.md` | `Decision Queue` |
+| `GATE.md` | `Autonomy Gate` |
+| `SESSIONS.md` | `Session Plan` |
+| `GLOSSARY.md` | `Glossary` |
+| `ANAMNESIS.md` | `Anamnesis` |
+| `SCOPE-BRIEF.md` | `Scope Brief` |
+| `research/SHIPPED-LAYERS.md` | `Shipped Layers` |
+| research appendices (`research/stream-*.md`, `_research/NN-*.md`) | `Research Finding` |
+
+The package `README.md` is an index for people and stays without frontmatter.
 
 `status` is the OKF lifecycle only (`draft`, `stable`, `deprecated`); leave it out for `stable`.
 Run outcomes and board states (VERIFIED, IN-PROGRESS …) stay in the body, never in `status`.
@@ -274,7 +286,7 @@ generated: { by: "plan-it/<version>", at: "<ISO-8601 time>" }
 
 0. Pinning (PRD §D4 — machine-checkable resume anchor, always first):
    Repo: <absolute repo path> @ <full 40-hex git SHA>
-   State: <absolute repo path>/.do-it/plan/state.json
+   State: <absolute main-checkout path>/.do-it/plan/state.json (the do-it home; worktrees share it)
    Contract: <path to CONTRACT.md> sha256=<64-hex SHA-256 of CONTRACT.md>
    (if `SESSIONS.md` exists, each session reads only its own row there —
    this file stays the single shared entry point)

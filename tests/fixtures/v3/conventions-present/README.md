@@ -7,4 +7,4 @@ block → `testconv` should exit 0 and emit a receipt.
 
 Contents:
 - `CLAUDE.md` — well-formed test-conventions block.
-- `.plan-it/state.json` — matching `testConventions.registered: true` receipt.
+- `.do-it/plan/state.json` — matching `testConventions.registered: true` receipt.
