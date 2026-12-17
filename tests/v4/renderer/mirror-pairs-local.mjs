@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // T-V4A4-06 — the three new mirror-pair files are byte-identical, plugin path vs root path.
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot, assert, report } from './lib/helpers.mjs';

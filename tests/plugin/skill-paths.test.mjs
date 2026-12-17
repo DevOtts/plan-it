@@ -1,6 +1,7 @@
 // T-H1-04 (H1-06): every `node ${CLAUDE_PLUGIN_ROOT}/…` command documented in plan-it SKILL.md resolves in the
 // installed layout. The installed plugin root is the marketplace cache folder for plugins/plan-it/ — so we copy
 // that folder to a temp dir and run each documented command from there, with a cwd that is NOT the plugin.
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

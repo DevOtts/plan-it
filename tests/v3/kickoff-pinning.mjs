@@ -37,7 +37,8 @@ for (const [what, re] of [
   ["'0. Pinning' opening block", /^0\. Pinning/m],
   ["absolute repo path placeholder", /absolute repo path/],
   ["full 40-hex git SHA placeholder", /full 40-hex git SHA/],
-  ["`.plan-it/state.json` path (incl. named-run form)", /\.plan-it\/(?:[a-z0-9-]+\.)?state\.json/],
+  // do-it one-home (5.5.0): the plan state path is .do-it/plan/[<slug>.]state.json.
+  ["`.do-it/plan/state.json` path (incl. named-run form)", /\.do-it\/plan\/(?:[a-z0-9-]+\.)?state\.json/],
   ["64-hex CONTRACT SHA-256 placeholder", /sha256=<64-hex SHA-256/],
 ]) {
   if (!re.test(block)) fails.push(`template KICKOFF block missing ${what}`);
@@ -52,13 +53,13 @@ const sample =
   [
     "0. Pinning (PRD §D4 — machine-checkable resume anchor, always first):",
     `   Repo: ${ROOT} @ ${sha}`,
-    `   State: ${join(ROOT, ".plan-it", "state.json")}`,
+    `   State: ${join(ROOT, ".do-it", "plan", "state.json")}`,
     `   Contract: delivery/v3/CONTRACT.md sha256=${digest}`,
   ].join("\n") + "\n";
 for (const [what, re] of [
   ["absolute repo path", /Repo: \/[^\n@]+ @ /],
   ["full 40-hex git SHA", / @ [0-9a-f]{40}\n/],
-  ["absolute .plan-it/state.json path", /State: \/[^\n]*\.plan-it\/state\.json\n/],
+  ["absolute .do-it/plan/state.json path", /State: \/[^\n]*\.do-it\/plan\/state\.json\n/],
   ["64-hex CONTRACT SHA-256", /sha256=[0-9a-f]{64}\n/],
 ]) {
   if (!re.test(sample)) fails.push(`generated sample KICKOFF missing ${what}`);
@@ -69,6 +70,6 @@ if (fails.length > 0) {
   for (const f of fails) console.error(`  ✗ ${f}`);
   process.exit(0); // hole → exit 0 → sweep/run-contract flag C-W6-01
 }
-console.log("ENFORCEMENT OK — T-C3-01: KICKOFF template demands + live sample carries all four pinning fields (absolute repo path, 40-hex git SHA, .plan-it/state.json path, 64-hex CONTRACT SHA-256).");
+console.log("ENFORCEMENT OK — T-C3-01: KICKOFF template demands + live sample carries all four pinning fields (absolute repo path, 40-hex git SHA, .do-it/plan/state.json path, 64-hex CONTRACT SHA-256).");
 console.log("Exiting 1 per the C-META-01 sweep convention (CONTRACT run: cells exit non-zero when enforcement holds).");
 process.exit(1);

@@ -2,7 +2,7 @@
 
 v2's load-bearing addition. The pipeline's control flow — states, gates, guards —
 lives in `machine.json` (an explicit, XState v5-compatible model), each run
-persists its position in `.plan-it/state.json`, and the guards are executable via
+persists its position in `.do-it/plan/state.json`, and the guards are executable via
 `scripts/gate-check.mjs`. The SKILL.md prose *explains* this machine; it no longer
 *is* the control flow. Fuzzy work (discovery, synthesis, authoring, judgment)
 stays LLM-at-the-node inside states tagged `llmAtTheNode` — non-determinism at
@@ -83,7 +83,13 @@ default is written as an open decision card for the owner, never
 re-defaulted. See CONTRACT §3.1 for the full guard-by-guard transition
 table; this file documents the shape, CONTRACT is the frozen source.
 
-## 2. The run state (`.plan-it/state.json`)
+## 2. The run state (`.do-it/plan/state.json`)
+
+The plan stage folder is `.do-it/plan/` in the do-it home (`.do-it/` at the main checkout of the
+project's git repo, shared by every worktree; `<project>/.do-it/` outside git). It holds
+`state.json`, named `<slug>.state.json` runs, `done/` (archived runs) and `brand.json`; the do-it
+spine's `READINESS.json` sits next to them without colliding. Projects not yet migrated keep their old folder (e.g. `.plan-it/`) until `do-it migrate`; the scripts pick the right one. The choice
+is made per folder, never per file: a project uses one folder or the other, never both.
 
 Lives in the **target project being planned** (not the plugin repo). Created at
 `intake`, updated on **every** transition. This is what makes a run survive a
@@ -119,7 +125,7 @@ Required keys: `schemaVersion`, `machineVersion`, `run`, `state`, `gates`,
 the registry of what is actually on disk.
 
 **Resume protocol** (first thing the skill does on invocation):
-1. If `.plan-it/state.json` exists → run `gate-check state .plan-it/state.json`
+1. If `.do-it/plan/state.json` exists → run `gate-check state --dir .`
    → it prints the current state and the allowed next events → continue from
    there. Do NOT restart phases already in `history`.
 2. If it doesn't exist → this is a fresh run: create it in `intake`.
@@ -128,7 +134,7 @@ the registry of what is actually on disk.
 
 ## 2b. v4 state-file additions (additive; `state` tolerates extra keys)
 
-All optional, layered onto the same `.plan-it/state.json` shape above:
+All optional, layered onto the same `.do-it/plan/state.json` shape above:
 `run.name`, `run.mode`, `run.topology`, `run.deliveryRoot`, `run.anamnesis`,
 `triage{verdict, measuredAt, measurements[], memo}`, `gates.G0`,
 `gates.G2.defaults[]{id, question, default, rationale,
@@ -139,7 +145,7 @@ source:"recommended", contradicted}`, `gates.G2.pendingReview`,
 this section only orients the reader to what each key is for.
 
 **Named runs.** A run identified by a slug persists at
-`.plan-it/<slug>.state.json` instead of the generic `.plan-it/state.json`
+`.do-it/plan/<slug>.state.json` instead of the generic `.do-it/plan/state.json`
 — this is what lets more than one plan-it run live in the same repo at
 once (`gate-check state --run <slug>`, `gate-check runs` lists the whole
 portfolio). `meta.stateFile` names the resolved path;
@@ -165,7 +171,7 @@ reasons. The skill runs the mapped subcommand at every guarded transition and
 node scripts/gate-check.mjs verify docs/01-findings.md _research/    # after any fan-out
 node scripts/gate-check.mjs freeze delivery/CONTRACT.md             # before squad fan-out
 node scripts/gate-check.mjs handoff delivery/                       # before Phase 10 handoff
-node scripts/gate-check.mjs state .plan-it/state.json machine.json  # on resume / after gates
+node scripts/gate-check.mjs state --dir . machine.json             # on resume / after gates
 ```
 
 What each check asserts:
@@ -190,7 +196,7 @@ kept shipping as defects; the model keeps the half that needs reading.
 The plugin ships a `PreToolUse` hook (`hooks/hooks.json` →
 `scripts/hooks/planit-guard.mjs`) that hard-blocks the one invariant a hook can
 enforce crisply: **no PRD/epic deliverable writes while
-`.plan-it/state.json` has `contract.version == null`** (Rule 1). The denial
+`.do-it/plan/state.json` has `contract.version == null`** (Rule 1). The denial
 reason is returned to the model, naming the fix (freeze the contract via
 `gate-check freeze`, record the version, retry). Fail-open by design — any
 error, missing state file, or non-plan-it project allows the write, so the hook
@@ -201,7 +207,7 @@ the hook; they rely on Rule 5's skill-instructed discipline.
 
 On an agent that can't run Node: perform the same checks manually (read the
 files, count the tags, check the version header), record the result in
-`.plan-it/state.json` as if the guard had run, and note in the final report that
+`.do-it/plan/state.json` as if the guard had run, and note in the final report that
 guards ran in manual mode. The machine and state file are plain JSON any agent
 can read and write — the script is an accelerator, not a dependency.
 

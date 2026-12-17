@@ -1,0 +1,173 @@
+// do-it one-home (CONTRACT §3, §5; RESOLVER-READY R5): plan state lives in .do-it/plan/, a project not yet
+// migrated keeps working entirely in .plan-it/, nothing is ever split, and the guard protects both layouts.
+// Authored by DevOtts (https://github.com/DevOtts).
+import '../lib/isolate-fixtures.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+
+const ROOT = join(import.meta.dirname, '..', '..');
+const GATECHECKS = [join(ROOT, 'scripts', 'gate-check.mjs'), join(ROOT, 'plugins/plan-it/skills/plan-it/scripts/gate-check.mjs')];
+const GUARDS = [join(ROOT, 'scripts', 'hooks', 'planit-guard.mjs'), join(ROOT, 'plugins/plan-it/scripts/hooks/planit-guard.mjs')];
+const ENV = (() => {
+  const e = { ...process.env };
+  for (const k of Object.keys(e)) if (k.startsWith('DO_IT_')) delete e[k];
+  return e;
+})();
+
+const tmp = (p = 'planit-onehome-') => mkdtempSync(join(tmpdir(), p));
+const write = (p, s) => {
+  mkdirSync(dirname(p), { recursive: true });
+  writeFileSync(p, s);
+};
+const stateJson = (over = {}) =>
+  JSON.stringify({
+    schemaVersion: 1,
+    machineVersion: '5.5.0',
+    run: { goal: 'one-home fixture', startedAt: '2026-12-17T00:00:00Z' },
+    state: 'specAuthoring',
+    gates: {},
+    contract: { version: null, path: null, frozenAt: null },
+    artifacts: [],
+    history: [],
+    ...over,
+  });
+function gc(gcPath, args, cwd) {
+  const r = spawnSync('node', [gcPath, ...args], { cwd: cwd ?? ROOT, encoding: 'utf8', env: ENV });
+  return { code: r.status, out: r.stdout, err: r.stderr };
+}
+function guard(guardPath, cwd, filePath) {
+  const r = spawnSync('node', [guardPath], {
+    encoding: 'utf8',
+    env: ENV,
+    input: JSON.stringify({ tool_name: 'Write', cwd, tool_input: { file_path: filePath, content: 'scope only' } }),
+  });
+  return r.stdout.includes('"deny"') ? 'deny' : 'allow';
+}
+
+for (const GC of GATECHECKS) {
+  const which = GC.includes('plugins') ? 'plugin' : 'root';
+
+  test(`OH-01 [${which}] legacy-only project: reads AND writes .plan-it/, never creates .do-it/plan, notice once`, () => {
+    const d = tmp();
+    write(join(d, '.plan-it', 'state.json'), stateJson());
+    const s = gc(GC, ['state', '--dir', d]);
+    assert.equal(s.code, 0, s.out + s.err);
+    assert.match(s.out, /specAuthoring/);
+    assert.match(s.err, /legacy folder .*\.plan-it in use — run do-it migrate/);
+    assert.equal((s.err.match(/legacy folder/g) || []).length, 1, 'notice printed once per run');
+    const t = gc(GC, ['testconv', '--dir', d, '--decline']);
+    assert.equal(t.code, 0, t.out + t.err);
+    assert.equal(JSON.parse(readFileSync(join(d, '.plan-it', 'state.json'), 'utf8')).testConventions.declined, true);
+    assert.equal(existsSync(join(d, '.do-it')), false, 'an un-migrated project is never split into .do-it/plan');
+  });
+
+  test(`OH-02 [${which}] migrated project: only .do-it/plan/ is read and written, a stale .plan-it/ is ignored`, () => {
+    const d = tmp();
+    write(join(d, '.do-it', 'plan', 'state.json'), stateJson({ state: 'synthesis' }));
+    write(join(d, '.plan-it', 'state.json'), stateJson({ state: 'intake' }));
+    const s = gc(GC, ['state', '--dir', d]);
+    assert.equal(s.code, 0, s.out + s.err);
+    assert.match(s.out, /synthesis/);
+    assert.doesNotMatch(s.err, /legacy folder/);
+    gc(GC, ['testconv', '--dir', d, '--decline']);
+    assert.equal(JSON.parse(readFileSync(join(d, '.do-it', 'plan', 'state.json'), 'utf8')).testConventions.declined, true);
+    assert.equal(JSON.parse(readFileSync(join(d, '.plan-it', 'state.json'), 'utf8')).testConventions, undefined, 'legacy file untouched');
+  });
+
+  test(`OH-03 [${which}] fresh project: a new run is written to .do-it/plan/, never to .plan-it/`, () => {
+    const d = tmp();
+    const t = gc(GC, ['testconv', '--dir', d, '--decline']);
+    assert.equal(t.code, 0, t.out + t.err);
+    assert.ok(existsSync(join(d, '.do-it', 'plan', 'state.json')));
+    assert.equal(existsSync(join(d, '.plan-it')), false);
+  });
+
+  test(`OH-04 [${which}] R5: a spine READINESS.json alone does not flip a .plan-it/ project to the new folder`, () => {
+    const d = tmp();
+    write(join(d, '.do-it', 'plan', 'READINESS.json'), '{}\n');
+    write(join(d, '.plan-it', 'state.json'), stateJson({ state: 'discovery' }));
+    const s = gc(GC, ['state', '--dir', d]);
+    assert.equal(s.code, 0, s.out + s.err);
+    assert.match(s.out, /discovery/);
+    gc(GC, ['testconv', '--dir', d, '--decline']);
+    assert.equal(existsSync(join(d, '.do-it', 'plan', 'state.json')), false);
+    assert.deepEqual(readdirSync(join(d, '.do-it', 'plan')), ['READINESS.json']);
+  });
+
+  test(`OH-05 [${which}] archive and runs use the active plan folder in both layouts`, () => {
+    for (const [layout, sub] of [['new', join('.do-it', 'plan')], ['legacy', '.plan-it']]) {
+      const d = tmp();
+      write(join(d, sub, 'r1.state.json'), stateJson({ state: 'done' }));
+      const a = gc(GC, ['archive', 'r1', '--dir', d]);
+      assert.equal(a.code, 0, `${layout}: ${a.out}${a.err}`);
+      const moved = JSON.parse(readFileSync(join(d, sub, 'done', 'r1.state.json'), 'utf8'));
+      assert.equal(moved.archive.from, `${sub.split('\\').join('/')}/r1.state.json`, layout);
+      const r = gc(GC, ['runs', '--dir', d, '--json']);
+      assert.equal(r.code, 0, r.err);
+      const rows = JSON.parse(r.out).runs ?? JSON.parse(r.out);
+      assert.ok(JSON.stringify(rows).includes('"r1"'), `${layout}: runs lists the archived run`);
+    }
+  });
+
+  test(`OH-06 [${which}] git worktree: --dir <worktree> shares the main checkout's .do-it/plan/`, () => {
+    const main = tmp('planit-onehome-git-');
+    const git = (args, cwd = main) => execFileSync('git', args, { cwd, env: { ...ENV, GIT_CEILING_DIRECTORIES: '' }, stdio: 'pipe' });
+    git(['init', '-q']);
+    git(['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'init']);
+    const wt = join(tmp('planit-onehome-wt-'), 'wt');
+    git(['worktree', 'add', '-q', wt]);
+    write(join(main, '.do-it', 'plan', 'state.json'), stateJson({ state: 'verify' }));
+    const r = spawnSync('node', [GC, 'state', '--dir', wt], { cwd: wt, encoding: 'utf8', env: { ...ENV, GIT_CEILING_DIRECTORIES: '' } });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /verify/);
+  });
+}
+
+for (const G of GUARDS) {
+  const which = G.includes('plugins') ? 'plugin' : 'root';
+  test(`OH-07 [${which}] guard denies a PRD write while unfrozen — new layout, legacy layout`, () => {
+    for (const sub of [join('.do-it', 'plan'), '.plan-it']) {
+      const d = tmp();
+      write(join(d, sub, 'state.json'), stateJson());
+      assert.equal(guard(G, d, join(d, 'delivery', 'prds', 'prd-1-x.md')), 'deny', sub);
+      write(join(d, sub, 'state.json'), stateJson({ contract: { version: '1.0', path: 'delivery/CONTRACT.md' } }));
+      assert.equal(guard(G, d, join(d, 'delivery', 'prds', 'prd-1-x.md')), 'allow', `${sub} frozen`);
+    }
+  });
+
+  test(`OH-08 [${which}] guard protects a named legacy run even when the new folder is in use`, () => {
+    const d = tmp();
+    write(join(d, '.do-it', 'plan', 'state.json'), stateJson({ contract: { version: '1.0', path: 'delivery/CONTRACT.md' } }));
+    write(join(d, '.plan-it', 'old.state.json'), stateJson({ run: { deliveryRoot: 'docs/implementation/old/' } }));
+    assert.equal(guard(G, d, join(d, 'docs', 'implementation', 'old', 'prds', 'prd-1.md')), 'deny');
+    assert.equal(guard(G, d, join(d, 'delivery', 'prds', 'prd-1.md')), 'allow', 'the active generic run is frozen');
+  });
+
+  test(`OH-09 [${which}] guard fails open with no plan state in either folder`, () => {
+    assert.equal(guard(G, tmp(), 'delivery/prds/prd-1.md'), 'allow');
+  });
+}
+
+test('OH-10 build-report reads brand.json from the active plan folder', async () => {
+  const { resolveBrand } = await import('../../scripts/build-report.mjs');
+  const brand = (name) => JSON.stringify({ name, roles: {} });
+  const n = tmp();
+  write(join(n, '.do-it', 'plan', 'brand.json'), brand('new'));
+  assert.equal(resolveBrand({ manifestDir: n, cwd: n }).brand.name, 'new');
+  const l = tmp();
+  write(join(l, '.plan-it', 'brand.json'), brand('legacy'));
+  assert.equal(resolveBrand({ manifestDir: l, cwd: l }).brand.name, 'legacy');
+});
+
+test('OH-11 build-report renders an OKF document without its frontmatter; plain documents are unchanged', async () => {
+  const { stripFrontmatter } = await import('../../scripts/build-report.mjs');
+  const doc = '---\ntype: PRD\ntitle: "x"\n---\n\n# PRD x\n';
+  assert.equal(stripFrontmatter(doc), '# PRD x\n');
+  assert.equal(stripFrontmatter('# plain\n'), '# plain\n');
+  const hr = '---\nnot frontmatter\n---\nbody\n';
+  assert.equal(stripFrontmatter(hr), hr, 'a block without type is not frontmatter');
+});

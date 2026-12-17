@@ -1,5 +1,6 @@
 // T-H1-06 (H1-06): `gate-check handoff` must not read plan-it's generated ENV-FACTS.md (PRESENT/ABSENT probe
 // table) as a STATUS board when it sits in the delivery folder. A real STATUS board with a bad status must still fail.
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

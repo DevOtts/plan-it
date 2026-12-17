@@ -22,3 +22,9 @@
 
 # Claude Code local tooling (worktrees, session state) — never commit
 .claude/
+
+# do-it one-home: run state and per-run reports under .do-it/ (plan-it 5.5.0+)
+.do-it/plan/state.json
+.do-it/plan/*.state.json
+.do-it/*/state/
+.do-it/build/reports/

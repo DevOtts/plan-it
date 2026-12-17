@@ -122,7 +122,7 @@ to *spec authoring*):
 PRD numbering: `PRD-NN-<slug>` where **NN = dependency/build order** (PRD-01 data
 model → PRD-NN product). PRD ≈ one epic. Ship in batches (BATCH-1 = PRD-01/02/05).
 
-Per-run agile artifacts (write under `.taskstate/<prd>/` or `delivery/`):
+Per-run agile artifacts (write under `.do-it/build/state/<prd>/` or `delivery/`):
 - **`breakdown.md`** — epics → stories → tasks (each task tagged with owning repo)
   + a **DoD map table** mapping every criterion to a target verification state
   (`✅ in slice` / `✗ Phase N` / out of slice) + an explicit **STOP gate** ending

@@ -10,20 +10,58 @@
  *   preflight <S|M|L> [--dir <target>]   run the shape-tiered env probes, write ENV-FACTS.md (v3 W2)
  *   machine-diff <live.json> <base.json> live machine must be an additive-only superset of baseline (v3 E1)
  *   adversary <delivery-dir|--dir root> failure-mode depth: declared machine models failures+recovery, cascade classes covered-or-waived (v3.2 D4)
- *   archive <slug> [--dir root]       move a done/closedWithoutPlan run to .plan-it/done/ (v4 D-B8)
+ *   archive <slug> [--dir root]       move a done/closedWithoutPlan run to <plan dir>/done/ (v4 D-B8)
  *   runs [--dir root] [--json]        list every plan-it run, live + archived, computed counts (v4 D-B8)
  *   mirror <md> <html> | mirror --dir <delivery> [--require-html]  stamp freshness (v4 D-B9)
  *   glossary <delivery-dir>           first-use ID coverage against GLOSSARY.md (v4 D-B10)
  *   claims <claims.md> [findings.md...]  claim-ledger lint: tier enum (read from doc-it), source, sha/path, fact and count rules; evidence-against lint (do-it 1.1 L1)
  *
- * Zero npm dependencies — node: builtins only. Portable across macOS/Linux/Windows.
+ * Plan dir (do-it one-home): run state lives in `.do-it/plan/` (do-it-paths `stageDirActive("plan")`).
+ * Projects not yet migrated keep their legacy folder (`.plan-it/`) until `do-it migrate`; planDir() picks it.
+ *
+ * Zero npm dependencies — node: builtins plus the vendored, zero-dependency ./lib/do-it-paths.mjs.
+ * Portable across macOS/Linux/Windows.
  * Authored by DevOtts (https://github.com/DevOtts).
  */
 import { readFileSync, statSync, readdirSync, existsSync, writeFileSync, mkdirSync, renameSync, realpathSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
-import { join, dirname, resolve, basename } from "node:path";
+import { join, dirname, resolve, basename, relative, isAbsolute, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { stageDirActive } from "./lib/do-it-paths.mjs";
+
+// do-it one-home (CONTRACT §3/§5): the ONE folder that holds a run root's plan state
+// (state.json, <slug>.state.json, done/, brand.json). New layout: <home>/plan (home = the main
+// checkout's .do-it). A project not yet migrated keeps its legacy folder until `do-it migrate`:
+// the resolver decides per directory, never per file, and readers and writers both use it.
+const planDirCache = new Map();
+let legacyNoticed = false;
+export function planDir(root) {
+  const abs = resolve(root);
+  if (planDirCache.has(abs)) return planDirCache.get(abs);
+  const r = stageDirActive("plan", { project: abs, cwd: abs });
+  // Keep the caller's spelling of the root (macOS /var -> /private/var) when the folder sits under it.
+  let real = abs;
+  try {
+    real = realpathSync(abs);
+  } catch {
+    /* root does not exist yet */
+  }
+  const rel = relative(real, r.dir);
+  const dir = rel && !rel.startsWith("..") && !isAbsolute(rel) ? join(abs, rel) : r.dir;
+  if (r.legacy && !legacyNoticed) {
+    legacyNoticed = true;
+    console.error(`legacy folder ${dir} in use — run do-it migrate`);
+  }
+  planDirCache.set(abs, dir);
+  return dir;
+}
+// A state-file path inside a plan dir, new (.do-it/plan/) or legacy (.plan-it/) layout.
+const PLAN_DIR_TAIL_RE = /[\\/](?:\.do-it[\\/]plan|\.plan-it)$/; // one-home: legacy-compat
+// The run root a plan dir belongs to: <root>/.do-it/plan -> <root>; legacy <root>/.plan-it -> <root>.
+function rootOfPlanDir(d) {
+  return /[\\/]\.do-it[\\/]plan$/.test(d) ? dirname(dirname(d)) : dirname(d);
+}
 
 // v4 D-B13: the epic-id token, widened from the 3.0.1 [A-Z]\d+ (E1, A2, B3)
 // so a V4<letter><n>-shaped id (V4B1) is recognized too — everywhere an epic
@@ -157,7 +195,7 @@ function cmdFreeze(rawArgs) {
   // W3.1-2: the v3 freeze hardenings key off "is there a v3 run backing this
   // contract", not the --dir flag. --dir is an explicit run root; a positional
   // freeze resolves one only when the contract is at a run root's canonical
-  // delivery path with a sibling .plan-it/state.json (resolveRunRoot). Either
+  // delivery path with a plan-dir state.json (resolveRunRoot). Either
   // way, a freestanding v2 contract stays byte-identical (runRoot === null).
   const runRoot = dir || resolveRunRoot(path);
   const isV3Run = runRoot !== null;
@@ -173,7 +211,7 @@ function cmdFreeze(rawArgs) {
     } else if (st?.casesReviewed !== true) {
       // C-W1-03 (Epic A4) — additive: no freeze before the FD-2 case review
       // has landed in the run state.
-      fail(`C-W1-03: casesReviewed !== true in ${resolveStateFile(runRoot, runSlug) ?? join(runRoot, ".plan-it", "state.json")} — the Test Contract case review must land before the contract freezes`);
+      fail(`C-W1-03: casesReviewed !== true in ${resolveStateFile(runRoot, runSlug) ?? join(planDir(runRoot), "state.json")} — the Test Contract case review must land before the contract freezes`);
     }
   }
   // v3 D11 (W3/G1) [T-B2-04]: a frozen package must carry its RUN-POLICY —
@@ -200,7 +238,7 @@ function cmdFreeze(rawArgs) {
     // (tier-word-normalized) to this run's recorded gates.G1.decisions. Only
     // checkable when a run state is discoverable (--dir root, else cwd);
     // structural checks above still bind without one.
-    // v4 fix: this used to hardcode the generic ".plan-it/state.json" path,
+    // v4 fix: this used to hardcode the generic state.json path,
     // ignoring --run <slug> (unlike the casesReviewed check just above) — a
     // named run's freeze silently read the wrong file (or none) instead of
     // resolving via the same resolveStateFile every other verb uses.
@@ -237,8 +275,34 @@ function firstLine(s) {
   return l.trim().replaceAll("|", "\\|").slice(0, 160);
 }
 
+// one-home CONTRACT §7: the plan-it version stamped into OKF `generated.by`. machine.json sits next to
+// scripts/ in both shipped layouts (repo root and plugins/plan-it/skills/plan-it) and carries the release version.
+function planItVersion() {
+  try {
+    return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "machine.json"), "utf8")).version || "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+// OKF v0.3 frontmatter (one-home CONTRACT §7) for a Markdown file gate-check generates.
+export function okfFrontmatter({ type, title, description, tags = [], at = new Date().toISOString(), run = process.env.DO_IT_RUN_ID }) {
+  const q = (v) => JSON.stringify(String(v));
+  const lines = ["---", `type: ${q(type)}`, `title: ${q(title)}`, `description: ${q(description)}`, `tags: [${tags.map(q).join(", ")}]`,
+    `generated: { by: ${q(`plan-it/${planItVersion()}`)}, at: ${q(at)} }`];
+  if (run) lines.push(`x-do-it-run: ${q(run)}`);
+  lines.push("---", "");
+  return lines.join("\n");
+}
+
 function envFactsMarkdown(shape, rows) {
   const lines = [
+    okfFrontmatter({
+      type: "Environment Facts",
+      title: "ENV-FACTS",
+      description: "Probed environment facts for this plan (never guessed), written by gate-check preflight.",
+      tags: ["plan-it", "preflight", `shape-${shape}`],
+    }),
     "# ENV-FACTS — probed environment facts (never guessed)",
     "",
     `- shape: ${shape} (${rows.length}-probe set — formats.md §9)`,
@@ -755,10 +819,14 @@ const GENERATED_STATUS_MARKER = "<!-- generated from status.json by status-write
 
 // ENV-FACTS.md is written by `preflight` (envFactsMarkdown). Its probe table has a `status` column whose
 // values are PRESENT | ABSENT | TIMEOUT: a probe record, not a STATUS board, so the 4-term board vocabulary
-// lint must not read it. Recognized by its first line (the generator's heading) — H1-06.
+// lint must not read it. Recognized by its first line (the generator's heading) — H1-06 — or, since 5.5.0,
+// by its OKF frontmatter `type: "Environment Facts"` (one-home CONTRACT §7).
 function isEnvFacts(file) {
   try {
-    return /^# ENV-FACTS\b/.test(readFileSync(file, "utf8").split("\n", 1)[0]);
+    const text = readFileSync(file, "utf8");
+    if (/^# ENV-FACTS\b/.test(text.split("\n", 1)[0])) return true;
+    const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    return !!fm && /^type:\s*"?Environment Facts"?\s*$/m.test(fm[1]);
   } catch {
     return false;
   }
@@ -1166,7 +1234,7 @@ function cmdState(rawArgs) {
   if (rootFlag) {
     statePath = resolveStateFile(rootFlag, runSlug);
     if (!statePath) {
-      fail(`state: --run "${runSlug}" — no such state file: ${join(rootFlag, ".plan-it", `${runSlug}.state.json`)}`);
+      fail(`state: --run "${runSlug}" — no such state file: ${join(planDir(rootFlag), `${runSlug}.state.json`)}`);
       return finish("run state valid");
     }
     machinePath = rest2[0];
@@ -1190,12 +1258,12 @@ function cmdState(rawArgs) {
   }
 
   // v3 root-aware payload checks (Epics A3/A4) run only when a repo root is
-  // derivable — a --dir call or a canonical <root>/.plan-it/[<slug>.]state.json
+  // derivable — a --dir call or a canonical <plan dir>/[<slug>.]state.json
   // path (v4 D-B3 widens this from the bare generic name to any named run so a
-  // named path is no longer "bare"). Bare state.json paths outside .plan-it/
+  // named path is no longer "bare"). Bare state.json paths outside a plan dir
   // (v2 fixtures, T-E2-*) skip them: additive, zero regression for existing
   // callers (PRD prd-1-gatecheck-fd §2 D5).
-  const root = rootFlag ?? (NAMED_STATE_FILE_RE.test(resolve(statePath)) ? dirname(dirname(resolve(statePath))) : null);
+  const root = rootFlag ?? (NAMED_STATE_FILE_RE.test(resolve(statePath)) ? rootOfPlanDir(dirname(resolve(statePath))) : null);
   const historyStates = new Set((state.history ?? []).map((h) => h.state));
   const runMode = state.run?.mode;
   const deliveryDirFor = (r) => join(r, state.run?.deliveryRoot || "delivery/");
@@ -1456,7 +1524,7 @@ function cmdState(rawArgs) {
         continue;
       }
       const stateDir = dirname(resolve(statePath));
-      const baseDir = stateDir.endsWith(".plan-it") ? dirname(stateDir) : stateDir;
+      const baseDir = PLAN_DIR_TAIL_RE.test(stateDir) ? rootOfPlanDir(stateDir) : stateDir;
       const cAbs = [resolve(baseDir, cp), resolve(process.cwd(), cp)].find((p) => existsSync(p));
       if (!cAbs) {
         fail(`credential "${cname}": contract file "${cp}" not found — cannot cross-check the gate row`);
@@ -1510,7 +1578,7 @@ function parseDirFlag(args) {
 }
 
 // v4 D-B5: --run <slug> (sibling of --dir): named runs resolve to
-// <root>/.plan-it/<slug>.state.json instead of the generic file.
+// <plan dir>/<slug>.state.json instead of the generic file.
 function parseRunFlag(args) {
   if (args[0] !== "--run") return { run: null, rest: args };
   if (!args[1]) return { run: null, rest: args.slice(1), runErr: "--run requires a slug" };
@@ -1518,14 +1586,15 @@ function parseRunFlag(args) {
 }
 
 // v4 D-B3: a state-file path is no longer "bare" when it names a slug
-// (<root>/.plan-it/<slug>.state.json), not just the generic file.
-const NAMED_STATE_FILE_RE = /[\\/]\.plan-it[\\/](?:[a-z0-9][a-z0-9-]*\.)?state\.json$/;
+// (<plan dir>/<slug>.state.json), not just the generic file. Matches the new
+// <root>/.do-it/plan/ and the legacy <root>/.plan-it/ layout.
+const NAMED_STATE_FILE_RE = /[\\/](?:\.do-it[\\/]plan|\.plan-it)[\\/](?:[a-z0-9][a-z0-9-]*\.)?state\.json$/; // one-home: legacy-compat
 // A bare filename match for either shape: "state.json" (generic) or
 // "<slug>.state.json" (named). NOTE: "state.json".endsWith(".state.json") is
 // FALSE (the generic name is one character shorter than the suffix) — a
 // naive endsWith(".state.json") filter silently drops the generic file from
 // every directory listing. This regex is the one correct test, used
-// everywhere a .plan-it/ directory is scanned for state files.
+// everywhere a plan dir is scanned for state files.
 const STATE_FILE_NAME_RE = /^(?:[a-z0-9][a-z0-9-]*\.)?state\.json$/;
 
 // v4 D-B5: resolveStateFile(root, slug) — resolution order: explicit slug ->
@@ -1536,7 +1605,7 @@ const STATE_FILE_NAME_RE = /^(?:[a-z0-9][a-z0-9-]*\.)?state\.json$/;
 // guessed). Exported so the harness can unit-test it without a subprocess
 // (same pattern as checkMachineAdditive).
 export function resolveStateFile(root, slug) {
-  const planItDir = join(root, ".plan-it");
+  const planItDir = planDir(root);
   const genericPath = join(planItDir, "state.json");
   if (slug) {
     const p = join(planItDir, `${slug}.state.json`);
@@ -1582,22 +1651,22 @@ function resolveDeliveryDir(root, slug) {
 
 // W3.1-2: a positional `freeze <CONTRACT.md>` is v3-backed when the contract
 // sits at a run root's canonical delivery path AND that root carries a
-// `.plan-it/state.json`. This is deliberately narrow — it matches only a
+// plan-dir `state.json`. This is deliberately narrow — it matches only a
 // contract literally at `<root>/delivery/CONTRACT.md` or
 // `<root>/delivery/v3/CONTRACT.md` with a sibling run state — so a freestanding
 // v2 contract (e.g. a test fixture that happens to live inside some repo's tree)
-// never resolves a stray ancestor `.plan-it/` and stays byte-identical v2.
+// never resolves a stray ancestor plan dir and stays byte-identical v2.
 // Returns the run root, or null (⇒ v2 mode).
 function resolveRunRoot(contractPath) {
   const p = resolve(contractPath);
   for (const suffix of ["/delivery/CONTRACT.md", "/delivery/v3/CONTRACT.md"]) {
     if (p.endsWith(suffix)) {
       const root = p.slice(0, -suffix.length);
-      return existsSync(join(root, ".plan-it", "state.json")) ? root : null;
+      return existsSync(join(planDir(root), "state.json")) ? root : null;
     }
   }
   // v4 D-B5: a CONTRACT at <root>/<deliveryRoot>/CONTRACT.md — climb from the
-  // contract's directory looking for a .plan-it/ whose named state file
+  // contract's directory looking for a plan dir whose named state file
   // (excluding archived done/, never descended by a plain readdir) carries a
   // run.deliveryRoot that resolves to this exact directory. Bounded climb
   // (repo trees are shallow); a freestanding contract with no matching run
@@ -1605,7 +1674,7 @@ function resolveRunRoot(contractPath) {
   const contractDir = dirname(p);
   let cur = contractDir;
   for (let i = 0; i < 8; i++) {
-    const planItDir = join(cur, ".plan-it");
+    const planItDir = planDir(cur);
     if (existsSync(planItDir)) {
       let entries = [];
       try {
@@ -1815,11 +1884,11 @@ function cmdTestconv(rawArgs) {
   // resolveStateFile's existing resolution (never creates a generic file
   // beside a lone named one — legacy two-file/fresh-project behavior when no
   // named file is unambiguous).
-  const targetPath = runSlug ? join(dir, ".plan-it", `${runSlug}.state.json`) : resolveStateFile(dir, null) ?? join(dir, ".plan-it", "state.json");
+  const targetPath = runSlug ? join(planDir(dir), `${runSlug}.state.json`) : resolveStateFile(dir, null) ?? join(planDir(dir), "state.json");
 
   const writeReceipt = (receipt) => {
     state.testConventions = receipt;
-    mkdirSync(join(dir, ".plan-it"), { recursive: true });
+    mkdirSync(dirname(targetPath), { recursive: true });
     writeFileSync(targetPath, JSON.stringify(state, null, 2) + "\n");
   };
 
@@ -1853,7 +1922,7 @@ function cmdTestconv(rawArgs) {
     ok(`no conventions block, but a declined-by-user receipt exists (${state.testConventions.at}) — FD-1 accepts decline as a registered disposition (case A4)`);
     return finish(label);
   }
-  console.error(`testconv: no ${CONVENTIONS_OPEN} block in ${claudePath} and no receipt in .plan-it/state.json.`);
+  console.error(`testconv: no ${CONVENTIONS_OPEN} block in ${claudePath} and no receipt in ${targetPath}.`);
   console.error("  → research the target repo's test conventions, ask the user, then REGISTER the outcome:");
   console.error('      gate-check testconv --dir <repo-root> --register "<conventions text>"  (adopt)');
   console.error("      gate-check testconv --dir <repo-root> --decline                        (decline — FD-1 registers either way)");
@@ -2639,7 +2708,7 @@ function cmdArchive(rawArgs) {
     fail("archive: usage: gate-check archive <slug> [--dir <repo-root>]");
     return finish(label);
   }
-  const srcPath = join(root, ".plan-it", `${slug}.state.json`);
+  const srcPath = join(planDir(root), `${slug}.state.json`);
   if (!existsSync(srcPath)) {
     fail(`archive: no such state file: ${srcPath}`);
     return finish(label);
@@ -2655,7 +2724,7 @@ function cmdArchive(rawArgs) {
     fail(`ARCHIVE_REFUSED: refuses to archive a run in state ${state.state} (C-E9-05)`);
     return finish(label);
   }
-  const doneDir = join(root, ".plan-it", "done");
+  const doneDir = join(planDir(root), "done");
   const destPath = join(doneDir, `${slug}.state.json`);
   if (existsSync(destPath)) {
     fail(`ARCHIVE_REFUSED: ${destPath} exists`);
@@ -2663,7 +2732,9 @@ function cmdArchive(rawArgs) {
   }
   mkdirSync(doneDir, { recursive: true });
   renameSync(srcPath, destPath);
-  state.archive = { archivedAt: new Date().toISOString(), from: join(".plan-it", `${slug}.state.json`) };
+  const fromRel = relative(root, srcPath);
+  const from = fromRel && !fromRel.startsWith("..") && !isAbsolute(fromRel) ? fromRel.split(sep).join("/") : srcPath;
+  state.archive = { archivedAt: new Date().toISOString(), from };
   writeFileSync(destPath, JSON.stringify(state, null, 2) + "\n");
   ok(`${slug}: moved to ${destPath}`);
   finish(label);
@@ -2678,7 +2749,7 @@ function cmdRuns(rawArgs) {
   }
   const root = dir ?? process.cwd();
   const jsonMode = rest.includes("--json");
-  const planItDir = join(root, ".plan-it");
+  const planItDir = planDir(root);
   const doneDir = join(planItDir, "done");
   const rows = [];
   const errors = [];
@@ -3356,7 +3427,7 @@ if (isMain) {
     console.error("  adversary <delivery-dir|--dir root>  failure-mode depth gate (D4): declared machine models failures+recovery; cascade classes covered-or-waived (N/A when no machine)");
     console.error("  pluginlint <plugin-root|--dir plugin-root>  loader/metadata lint (frontmatter, plugin.json, marketplace source, name↔dir)");
     console.error("  mirror-check [--dir fixture-root]    PRD §D7 mirror parity — exit 2 on drift");
-    console.error("  archive <slug> [--dir repo-root]     move a done/closedWithoutPlan run to .plan-it/done/ (1 = refused)");
+    console.error("  archive <slug> [--dir repo-root]     move a done/closedWithoutPlan run to <plan dir>/done/ (1 = refused)");
     console.error("  runs [--dir repo-root] [--json]      list every plan-it run (live + archived), computed counts");
     console.error("  mirror <md> <html> | mirror --dir <delivery> [--require-html]  stamp freshness (0 fresh · 2 stale · 1 unstamped/malformed)");
     console.error("  glossary <delivery-dir>              first-use ID coverage (1 = unknown ID, named file:line)");
