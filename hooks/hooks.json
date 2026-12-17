@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/plugins/plan-it/hooks/menu-visibility.mjs\" plan-it" }
+        ]
+      }
+    ]
+  }
+}
