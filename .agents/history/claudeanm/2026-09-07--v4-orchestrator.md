@@ -1,11 +1,13 @@
 ---
+type: Session Card
+title: "Objective"
 session: v4-orchestrator
 alias: claudeanm
 session_id: 558ddded-61df-4dc4-ad2f-d33543fb8d28
 project: plan-it
 cwd: /Users/macbook/Workspace/Devotts/plan-it
 date: 2026-09-07
-status: SHIPPED — v4.0.0 tagged on be9cf58 and pushed (A-2 granted 2026-09-07); 13/13 epics VERIFIED, QA 231 cases 229 PASS · 2 MANUAL · 0 FAIL; O-1 (install on this Mac) stays with the owner
+x-conclude-it-outcome: SHIPPED — v4.0.0 tagged on be9cf58 and pushed (A-2 granted 2026-09-07); 13/13 epics VERIFIED, QA 231 cases 229 PASS · 2 MANUAL · 0 FAIL; O-1 (install on this Mac) stays with the owner
 tags: [plan-it, v4, 4.0.0, orchestrator, squads, qa, amendments, dogfood, shipped]
 ---
 # Objective
