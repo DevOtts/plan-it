@@ -105,7 +105,7 @@ re-reading the transcript.
   "size": "M",
   "shape": 2,
   "gates": {
-    "G1": { "approved": true, "owner": "Fernando", "date": "2026-07-04" },
+    "G1": { "approved": true, "owner": "owner", "date": "2026-07-04" },
     "G2": { "approved": false },
     "G3": { "approved": false }
   },
