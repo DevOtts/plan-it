@@ -14,7 +14,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { stageDirActive } from './lib/do-it-paths.mjs';
+import { stageDirActive, stageNotice } from './lib/do-it-paths.mjs';
 
 export const RENDERER_VERSION = '4.0.0';
 
@@ -38,7 +38,7 @@ export function planStageDir(base) {
     const r = stageDirActive('plan', { project: base, cwd: base });
     if (r.legacy && !legacyNoticed) {
       legacyNoticed = true;
-      process.stderr.write(`legacy folder ${r.dir} in use — run do-it migrate\n`);
+      process.stderr.write(`${stageNotice(r)}\n`);
     }
     return r.dir;
   } catch {

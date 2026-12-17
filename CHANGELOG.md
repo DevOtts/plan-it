@@ -10,8 +10,9 @@ from `.plan-it/` to `.do-it/plan/`, and every document plan-it generates carries
 IDs are the one-home items.
 
 ### Added
-- **OH1-01** Vendored the do-it-paths resolver (do-it `core/paths/do-it-paths.mjs`, commit e83e1c5,
-  `DO_IT_PATHS_VERSION` 1.0.0), byte-identical, in three places so both shipped layouts resolve it:
+- **OH1-01** Vendored the do-it-paths resolver (do-it `core/paths/do-it-paths.mjs`, commit 12385e2,
+  `DO_IT_PATHS_VERSION` 1.3.0: amendments A4 nested sub-project `.plan-it` and A5 per-repository anchoring),
+  byte-identical, in three places so both shipped layouts resolve it:
   `scripts/lib/do-it-paths.mjs` (whole-repo installs), `plugins/plan-it/skills/plan-it/scripts/lib/` (next to
   the plugin's gate-check and build-report) and `plugins/plan-it/scripts/lib/` (next to the guard hook). The
   golden vectors and runner live in `tests/paths/`; `tests/paths/do-it-paths.test.mjs` pins the sha256 of
@@ -45,11 +46,17 @@ IDs are the one-home items.
 - A run root found by climbing from a positional `freeze <CONTRACT.md>` must be a checkout toplevel (or
   outside git): inside a repo every sub-directory resolves to the same home, so a freestanding contract in a
   sub-directory stays v2 as before. With no `--dir`, the resolver's own anchor applies (`DO_IT_PROJECT_DIR`,
-  else the current directory); the guard anchors at `DO_IT_PROJECT_DIR`, else the host's project dir, else the
-  hook's `cwd`.
+  else the current directory); the guard anchors at the hook's `cwd`, with `DO_IT_PROJECT_DIR` (or the host's
+  project dir when it is a git checkout) applied by the resolver's A5 rule.
 - `T-E3-11` allows the one vendored relative import (`./lib/do-it-paths.mjs`, itself node: builtins only).
 
 ### Legacy
+- A sub-project with its own `.plan-it/` (the nearest one walking up from the current directory, below the
+  repo toplevel) keeps using it, and `do-it migrate` leaves it in place; gate-check prints
+  `sub-project plan folder <dir> in use` once per run (the resolver's `stageNotice`). Such a sub-project
+  directory is also a valid run root for a positional `freeze`.
+- A repo nested under the session folder keeps its own plan folder (A5). The guard hands the host's project
+  dir to the resolver as `DO_IT_PROJECT_DIR`, and only when that dir is a git checkout.
 - Projects not yet migrated keep their old folder (`.plan-it/`) until `do-it migrate`; the scripts pick the
   right one per folder, never per file, and print `legacy folder <dir> in use — run do-it migrate` once per
   run on stderr. A `.do-it/plan/` that holds only the spine's `READINESS.json` does not count as in use.

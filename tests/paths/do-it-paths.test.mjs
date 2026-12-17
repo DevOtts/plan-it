@@ -1,5 +1,5 @@
 // one-home (do-it 1.2.0 CONTRACT §4): the vendored do-it-paths resolver is byte-identical to the canonical
-// file (do-it core/paths, commit e83e1c5) in all three places plan-it ships it, and passes the golden vectors.
+// file (do-it core/paths, commit 12385e2) in all three places plan-it ships it, and passes the golden vectors.
 // Authored by DevOtts (https://github.com/DevOtts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,9 +10,9 @@ import * as js from '../../scripts/lib/do-it-paths.mjs';
 import { runVectors } from './vectors-runner.mjs';
 
 const ROOT = join(import.meta.dirname, '..', '..');
-// sha256 of do-it core/paths/do-it-paths.mjs at e83e1c5 (DO_IT_PATHS_VERSION 1.0.0). Re-pin only when re-vendoring.
-const PINNED_SHA256 = 'a3d6e0edf04e7bf5f3725eab5a7571d5c1500c7e75076bc106009320e907446e';
-const PINNED_VECTORS_SHA256 = '7eb8da3fbb96d49d1d2ada87bddd0d4e08e3312f6f56f8b4f3f8f02dfc36c1cc';
+// sha256 of do-it core/paths/do-it-paths.mjs at 12385e2 (DO_IT_PATHS_VERSION 1.3.0). Re-pin only when re-vendoring.
+const PINNED_SHA256 = '19b59ace87649825bae9c3605b3657008b4973cb9b9d1002fac43427baf6553d';
+const PINNED_VECTORS_SHA256 = '1fdbb13a9f0343fb439489475fa866c11998bdeb380e12f5fd0d98b2262f1ffd';
 // Root copy: whole-repo installs (root scripts/gate-check.mjs and scripts/hooks/planit-guard.mjs).
 // Plugin copies: next to the plugin's gate-check/build-report and next to its guard hook.
 const COPIES = [

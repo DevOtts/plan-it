@@ -28,7 +28,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { join, dirname, resolve, basename, relative, isAbsolute, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
-import { stageDirActive, resolveProject } from "./lib/do-it-paths.mjs";
+import { stageDirActive, stageNotice, resolveProject } from "./lib/do-it-paths.mjs";
 
 // do-it one-home (CONTRACT §3/§5): the ONE folder that holds a run root's plan state
 // (state.json, <slug>.state.json, done/, brand.json). New layout: <home>/plan (home = the main
@@ -55,19 +55,22 @@ export function planDir(root) {
   const dir = rel && !rel.startsWith("..") && !isAbsolute(rel) ? join(abs, rel) : r.dir;
   if (r.legacy && !legacyNoticed) {
     legacyNoticed = true;
-    console.error(`legacy folder ${dir} in use — run do-it migrate`);
+    // Legacy folder, or (A4) a sub-project's own nested .plan-it that migrate leaves in place.
+    console.error(stageNotice({ ...r, dir }));
   }
   planDirCache.set(key, dir);
   return dir;
 }
 
 // resolveRunRoot candidates: inside a git repo every sub-directory resolves to the same home, so only a
-// checkout toplevel (or a directory outside git) may be a run root — a freestanding contract in some
-// sub-directory must never pick up the repo's plan state (it stays v2, as before).
+// checkout toplevel, a directory outside git, or a sub-project with its own nested legacy .plan-it (A4) may be a run
+// root — a freestanding contract in some other sub-directory must never pick up the repo's plan state.
 function isRunRootCandidate(dir) {
   try {
     const info = resolveProject({ project: dir, cwd: dir });
-    return !info.git || info.git.top === info.project;
+    if (!info.git || info.git.top === info.project) return true;
+    const a = stageDirActive("plan", { project: dir, cwd: dir });
+    return a.nested === true && dirname(a.dir) === info.project;
   } catch {
     return false;
   }
