@@ -3,6 +3,23 @@
 All notable changes to plan-it are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## 5.4.0 — 2026-12-17
+
+Minor release. plan-it hides its own `/plan-it` entry from the slash menu when the do-it conductor is
+installed and enabled, because do-it then offers it as `/do-it:plan-it`. IDs are the menu-visibility items.
+
+### Added
+- **M1-01** `SessionStart` hook `hooks/menu-visibility.mjs`, registered in `hooks/hooks.json` next to the
+  existing `PreToolUse` guard. While do-it is installed and enabled it sets `user-invocable: false` on the
+  plan-it skill; without do-it it keeps or restores `user-invocable: true`. Only the main plan-it skill is
+  toggled. It edits only the installed copy under `<config>/plugins/cache/`, never a development
+  checkout, and never fails the session.
+- **M1-02** Override: `IT_COMPANION_MENU=show|hide` forces the menu entry on or off.
+- **M1-03** Tests `tests/plugin/menu-visibility.test.mjs` (MV-* cases), run by the contract judge.
+
+### Unchanged
+- Standalone installs (no do-it) keep `/plan-it` exactly as before.
+
 ## 5.3.0 — 2026-11-08
 
 Minor release. The do-it 1.1 plan-it slice: claims are checked against their evidence, preflight
