@@ -6,5 +6,5 @@ Satisfies: user declined registration → receipt records
 the *disposition*, not requiring adoption).
 
 Contents:
-- `.plan-it/state.json` — `testConventions.declined: true, by: "user"`.
+- `.do-it/plan/state.json` — `testConventions.declined: true, by: "user"`.
 - `CLAUDE.md` — no block (declined path doesn't require one).

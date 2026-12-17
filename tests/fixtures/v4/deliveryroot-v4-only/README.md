@@ -1,7 +1,7 @@
 # Fixture: deliveryroot-v4-only
 
 Consumed by: **T-V4B3-04, 05, 07** / **C-E9-03** (`deliveryroot-resolution.mjs`).
-`.plan-it/v4.state.json` sets `run.deliveryRoot: "delivery/v4/"`; the
+`.do-it/plan/v4.state.json` sets `run.deliveryRoot: "delivery/v4/"`; the
 package (CONTRACT.md, epics/, prds/) lives only under `delivery/v4/` —
 `delivery/v3/` is absent entirely, proving `contract|reconcile|freeze --dir
 --run v4` resolve `delivery/v4/`, not a hardcoded `delivery/v3/` (fixes

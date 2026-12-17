@@ -24,6 +24,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -82,7 +83,7 @@ assert(
   isPositiveRow({ run: "node plugins/plan-it/skills/plan-it/scripts/gate-check.mjs reconcile --dir tests/fixtures/v4/foo", desc: "" }) === false,
   "expected a gate-check verb row to classify negative"
 );
-assert(isPositiveRow({ run: "manual: Fernando confirms", desc: "" }) === false, "manual: rows are never positive (the caller skips them before classifying)");
+assert(isPositiveRow({ run: "manual: Example Owner confirms", desc: "" }) === false, "manual: rows are never positive (the caller skips them before classifying)");
 assert(
   isPositiveRow({ run: "node plugins/plan-it/skills/plan-it/scripts/gate-check.mjs adversary <deep>", desc: "asserts something true (positive)" }) === true,
   'expected a "(positive)"-tagged gate-check row to classify positive'

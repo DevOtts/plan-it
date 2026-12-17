@@ -20,6 +20,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { readFileSync, mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -37,8 +38,8 @@ function runGuard(hookInput) {
 // reason for any deny below — only the new W4 vocabulary check can fire.
 function frozenCwd() {
   const dir = mkdtempSync(join(tmpdir(), "planit-vocab-"));
-  mkdirSync(join(dir, ".plan-it"), { recursive: true });
-  writeFileSync(join(dir, ".plan-it", "state.json"), JSON.stringify({ contract: { version: "1.0" } }));
+  mkdirSync(join(dir, ".do-it", "plan"), { recursive: true });
+  writeFileSync(join(dir, ".do-it", "plan", "state.json"), JSON.stringify({ contract: { version: "1.0" } }));
   return dir;
 }
 
@@ -117,8 +118,8 @@ check("FAIL-OPEN: MultiEdit with unrecognized edits shape → allow", () => {
 
 check("REGRESSION: freeze guard untouched — unfrozen contract still denies with freeze reason", () => {
   const bare = mkdtempSync(join(tmpdir(), "planit-vocab-"));
-  mkdirSync(join(bare, ".plan-it"), { recursive: true });
-  writeFileSync(join(bare, ".plan-it", "state.json"), JSON.stringify({ contract: { version: null } }));
+  mkdirSync(join(bare, ".do-it", "plan"), { recursive: true });
+  writeFileSync(join(bare, ".do-it", "plan", "state.json"), JSON.stringify({ contract: { version: null } }));
   const out = runGuard({ tool_name: "Write", cwd: bare, tool_input: { file_path: join(bare, "delivery/prds/prd-1.md") } });
   assert(isDeny(out) && /freeze/i.test(out), `expected freeze deny, got: ${out || "(allow)"}`);
 });

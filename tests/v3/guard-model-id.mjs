@@ -20,6 +20,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -37,8 +38,8 @@ function runGuard(hookInput) {
 // reason for any deny below — and so compliant writes actually reach ALLOW.
 function frozenCwd() {
   const dir = mkdtempSync(join(tmpdir(), "planit-modelid-"));
-  mkdirSync(join(dir, ".plan-it"), { recursive: true });
-  writeFileSync(join(dir, ".plan-it", "state.json"), JSON.stringify({ contract: { version: "1.0" } }));
+  mkdirSync(join(dir, ".do-it", "plan"), { recursive: true });
+  writeFileSync(join(dir, ".do-it", "plan", "state.json"), JSON.stringify({ contract: { version: "1.0" } }));
   return dir;
 }
 

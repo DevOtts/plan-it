@@ -15,6 +15,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,13 +54,13 @@ function bothAgree(cwd, filePath, expectDeny, mustInclude) {
 {
   const fx = join(ROOT, "tests/fixtures/v4/guard-two-runs");
   bothAgree(fx, join(fx, "delivery/v4/prds/prd-1.md"), false);
-  bothAgree(fx, join(fx, "delivery/other/prds/prd-1.md"), true, join(fx, ".plan-it/state.json"));
+  bothAgree(fx, join(fx, "delivery/other/prds/prd-1.md"), true, join(fx, ".do-it/plan/state.json"));
 }
 
 // T-V4B3-15
 {
   const legacy = join(ROOT, "tests/fixtures/v4/guard-legacy-docs");
-  bothAgree(legacy, join(legacy, "docs/implementation/eng/prds/p.md"), true, join(legacy, ".plan-it/eng.state.json"));
+  bothAgree(legacy, join(legacy, "docs/implementation/eng/prds/p.md"), true, join(legacy, ".do-it/plan/eng.state.json"));
 
   const broken = join(ROOT, "tests/fixtures/v4/guard-broken-named");
   bothAgree(broken, join(broken, "delivery/prds/p.md"), false);

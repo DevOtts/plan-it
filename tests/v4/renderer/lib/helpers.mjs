@@ -1,4 +1,5 @@
 // Shared test helpers for tests/v4/renderer/*.mjs — zero-dep (node: builtins only, G-2).
+import "../../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

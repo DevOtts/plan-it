@@ -17,7 +17,7 @@ description: >-
   exit codes gate advancement.
 author: DevOtts
 author_url: https://github.com/DevOtts
-version: 5.4.0
+version: 5.5.0
 license: MIT
 homepage: https://github.com/DevOtts/plan-it
 repository: https://github.com/DevOtts/plan-it
@@ -80,7 +80,7 @@ If you violate one, the build downstream drifts or silently fails.
 
 5. **Run the machine, not the prose.** The pipeline's control flow lives in
    `machine.json` (the explicit statechart), not in this document — this prose
-   *explains* the machine. On invocation, read or initialize `.plan-it/state.json`
+   *explains* the machine. On invocation, read or initialize `.do-it/plan/state.json`
    (in the target project) and resume from its `state`; write it on **every**
    transition. At every guarded transition, run the guard's mapped subcommand
    (`node ${CLAUDE_PLUGIN_ROOT}/skills/plan-it/scripts/gate-check.mjs <check> …`) and **never advance on a non-zero
@@ -102,9 +102,10 @@ edges, determinism at the core*:
   (17 baseline + 8 new in v4), the human gates across both modes (`meta.gate` +
   `meta.human`: G0–G4), guarded transitions, and an
   `AMENDMENT` self-loop on `parallelPlanning`. Paste into stately.ai/viz to see it.
-- **`.plan-it/state.json`** — the persisted run: current state, gate approvals
+- **`.do-it/plan/state.json`** — the persisted run: current state, gate approvals
   (owner + date), contract version, verified-artifact registry, history. This is
-  what makes a run survive a crash or a fresh session.
+  what makes a run survive a crash or a fresh session. It lives in the do-it home
+  (`.do-it/` at the main checkout, shared by every worktree). Projects not yet migrated keep their old folder (e.g. `.plan-it/`) until `do-it migrate`; the scripts pick the right one.
 - **`skills/plan-it/scripts/gate-check.mjs`** — the guards as exit codes: `verify` (Rule 3,
   idle ≠ delivered), `freeze` (Rule 1, no contract → no squads), `handoff` (the
   mechanizable half of playbooks §F), `state` (Rule 2, gates recorded),
@@ -238,8 +239,9 @@ or `W0`-vs-`W1` collision is one line of disambiguation, not a format change.
 
 ## Phase 0 — Intake
 
-**Machine first (Rule 5):** if `.plan-it/state.json` exists in the target project,
-run `node ${CLAUDE_PLUGIN_ROOT}/skills/plan-it/scripts/gate-check.mjs state .plan-it/state.json` and **resume from the
+**Machine first (Rule 5):** if the run state `.do-it/plan/state.json` (or a named
+`.do-it/plan/<slug>.state.json`) exists in the target project,
+run `node ${CLAUDE_PLUGIN_ROOT}/skills/plan-it/scripts/gate-check.mjs state --dir .` and **resume from the
 printed state** — do not restart phases already in `history`. If it doesn't exist,
 create it now in state `intake` (schema in `references/machine.md`) and keep it
 updated on every transition for the rest of the run.
@@ -276,7 +278,7 @@ gate:
 5. **Live-probe authorization** — is the run allowed to hit live systems/credentials (Rule 4), or stay read-only/repo-only.
 6. **Decisions already known** — anything the human has already decided, so the run doesn't re-litigate it at a later gate.
 
-Record the answers as `gates.G0` in `.plan-it/state.json` (the `G0_ANSWERED`
+Record the answers as `gates.G0` in `.do-it/plan/state.json` (the `G0_ANSWERED`
 transition is guarded by `gateRecorded`) and machine-transition into state
 **`anamnesis`** (CONTRACT §3.1 — this is the exact state name; do not invent
 another). The answers seed Phase 1's Assumptions list and, where topology
@@ -341,7 +343,7 @@ Present the **SCOPE-BRIEF** (what each size/shape/topology produces, costs, and
 is wrong for — skeleton in `references/templates.md`), then the chosen size +
 shape + topology + the numbered DoD and get a yes before proceeding. On yes,
 record `G1 = {approved, owner, date}` plus the chosen size/shape/topology in
-`.plan-it/state.json` — the `G1_APPROVED` transition is guarded by `gateRecorded`.
+`.do-it/plan/state.json` — the `G1_APPROVED` transition is guarded by `gateRecorded`.
 
 ---
 
@@ -407,8 +409,9 @@ Pick a **discovery mode** by use-case (full playbook in `references/playbooks.md
 
 Shared mechanics for any fan-out:
 - **Pre-ground first** — find the chokepoint/exact paths so agents don't work blind.
-- **Shared-context contract** — write `research/SHARED-CONTEXT.md`, the one file
-  every agent reads before working (Guardrail 1 for research).
+- **Shared-context contract** — write `research/SHARED-CONTEXT.md` (OKF
+  `type: Shared Context`), the one file every agent reads before working (Guardrail 1
+  for research).
 - **Fixed report skeleton** + **skeptic posture** ("be criterious, cite path:line").
 - **Stage findings to disk immediately** (`_research/NN-<slice>.md`) so nothing is
   lost to summarization.
@@ -418,7 +421,7 @@ Shared mechanics for any fan-out:
   `FANOUT_COMPLETE` transition is guarded by it. On failure, `SendMessage` any
   silent agent to deliver; **re-dispatch any team that did 0 work** (this happens —
   caught and recovered live during the skill's own build-out). Record each passing
-  artifact in `.plan-it/state.json` → `artifacts`.
+  artifact in `.do-it/plan/state.json` → `artifacts`.
 - **Adversarial reconciliation** — when agents contradict, adjudicate in synthesis;
   don't average.
 - **Independently verify the centerpiece** yourself rather than trust the team blind.
@@ -494,7 +497,7 @@ numbered. The user answers numbered.
 Then:
 - **Lock** each answer into `DECISIONS.md`'s Ruled table, marked "locked," with
   **owner + date** — and record `G2 = {approved, owner, date}` in
-  `.plan-it/state.json` (`G2_ANSWERED` is guarded by `gateRecorded`).
+  `.do-it/plan/state.json` (`G2_ANSWERED` is guarded by `gateRecorded`).
 - If the user introduced a *new concept* (they often do here), thread it through —
   add/rewrite the affected doc (e.g. a new `07`) and **run a coherence pass**
   (grep for now-stale terms the new decision invalidated; fix them).
@@ -528,7 +531,7 @@ Record `G3 = {approved, owner, date}` on the user's yes. Then, before any squad
 fan-out, run `node ${CLAUDE_PLUGIN_ROOT}/skills/plan-it/scripts/gate-check.mjs freeze delivery/CONTRACT.md` (or the
 file carrying the inlined contract section) — the `CONTRACT_FROZEN` transition is
 guarded by it, and Rule 1 is now an exit code, not a plea. Record the contract
-version + path in `.plan-it/state.json` → `contract`.
+version + path in `.do-it/plan/state.json` → `contract`.
 
 ### Autonomous-draft mode — Phases 7 + 8 collapse into PLAN-REVIEW
 
@@ -578,7 +581,7 @@ source of truth, `tracker.md` a cache). Offer this when the user wants a live bo
 
 Apply Rule 3 after the fan-out — `node ${CLAUDE_PLUGIN_ROOT}/skills/plan-it/scripts/gate-check.mjs verify prds/ epics/`
 (the `SQUADS_COMPLETE` transition is guarded by it). Each `AMENDMENT` bumps the
-contract version in `.plan-it/state.json` (v1.0 → v1.1 …) and stays in
+contract version in `.do-it/plan/state.json` (v1.0 → v1.1 …) and stays in
 `parallelPlanning` — the machine's self-loop.
 
 ---
@@ -613,10 +616,16 @@ contract version in `.plan-it/state.json` (v1.0 → v1.1 …) and stays in
   (the answered decision/authorization/owner-action log) and `GLOSSARY.md` (the
   static seed plus every ID this run minted) to the file list. KICKOFF is
   *generated*, never copied stale: it MUST open with the "0. Pinning"
-  block (absolute repo path @ full git SHA, `.plan-it/state.json` path, CONTRACT
+  block (absolute repo path @ full git SHA, `.do-it/plan/state.json` path, CONTRACT
   SHA-256) and make "re-derive tally + reconcile from disk, stop-and-report on
   mismatch" the builder's first numbered step (`references/templates.md`
   KICKOFF block, PRD §D4–D5).
+- **Every generated document is an OKF concept:** each PRD, epic, CONTRACT, KICKOFF,
+  SHARED-CONTEXT, design doc, PLAN-REVIEW and Test Contract file starts at line 1 with the
+  OKF frontmatter (`type`, `title`, `description`, `tags`,
+  `generated: { by: "plan-it/<version>", at: … }`, `x-do-it-run` inside a do-it run; any
+  plan-it-specific key as `x-plan-it-<name>`). Types and the skeleton are in
+  `references/templates.md` ("OKF frontmatter"). The HTML twin renders the body only.
 - **Every twin is local, not a published artifact:** each md file's `<NAME>.html`
   twin is rendered and created locally by default, and is never published as a
   claude.ai artifact; it is opened (`--open`) only at human gates, and that
@@ -689,7 +698,7 @@ locked decisions, and the launch prompt.
 ## References (read the one you need before authoring)
 
 - **`references/machine.md`** — the deterministic core: `machine.json` explained,
-  the `.plan-it/state.json` schema + resume protocol, `gate-check` usage, the
+  the `.do-it/plan/state.json` schema + resume protocol, `gate-check` usage, the
   degrade-gracefully rule, and the "model the confusing parts" output discipline.
   Read at Phase 0 (resume) and before every guarded transition.
 - **`references/templates.md`** — doc + delivery skeletons (PARTS A–C) **and the 5

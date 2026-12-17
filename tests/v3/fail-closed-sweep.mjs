@@ -22,6 +22,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { execSync } from "node:child_process";
 import { parseContractCases, mechanismGap, ROOT } from "./lib/contract-cases.mjs";
 

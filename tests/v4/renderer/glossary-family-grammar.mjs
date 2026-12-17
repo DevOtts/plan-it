@@ -3,6 +3,7 @@
 // implements CONTRACT §5's placeholders byte-for-byte the way gate-check.mjs's
 // familyItemToRegex does: `*` -> [A-Za-z0-9.]+, word-bounded `NN` -> [A-Z0-9]{2,3},
 // `<n>`/trailing bare `n` -> \d+ — not just `*`.
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import fs from 'node:fs';
 import path from 'node:path';
 import { runRenderer, fixturesRoot, tmpDir, assert, report } from './lib/helpers.mjs';

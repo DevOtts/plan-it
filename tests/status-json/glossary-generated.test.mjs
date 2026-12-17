@@ -2,6 +2,7 @@
 // A generated board lists task ids that the epics define; the glossary check must not read it as prose,
 // but a hand-written STATUS.md is still checked, and so is a file that only claims to be generated.
 // Run: node --test tests/status-json/glossary-generated.test.mjs
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';

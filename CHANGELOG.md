@@ -3,6 +3,66 @@
 All notable changes to plan-it are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## 5.5.0 — 2026-12-17
+
+Minor release. plan-it adopts the do-it "one home" layout (do-it 1.2.0 one-home CONTRACT): run state moves
+from `.plan-it/` to `.do-it/plan/`, and every document plan-it generates carries OKF v0.3 frontmatter.
+IDs are the one-home items.
+
+### Added
+- **OH1-01** Vendored the do-it-paths resolver (do-it `core/paths/do-it-paths.mjs`, commit 12385e2,
+  `DO_IT_PATHS_VERSION` 1.3.0: amendments A4 nested sub-project `.plan-it` and A5 per-repository anchoring),
+  byte-identical, in three places so both shipped layouts resolve it:
+  `scripts/lib/do-it-paths.mjs` (whole-repo installs), `plugins/plan-it/skills/plan-it/scripts/lib/` (next to
+  the plugin's gate-check and build-report) and `plugins/plan-it/scripts/lib/` (next to the guard hook). The
+  golden vectors and runner live in `tests/paths/`; `tests/paths/do-it-paths.test.mjs` pins the sha256 of
+  every copy and runs the vectors.
+- **OH1-02** gate-check reads and writes run state through `stageDirActive("plan")`: `state`, `freeze`,
+  `testconv`, `archive`, `runs`, the run-root lookup and the named-state-file detection all use the active
+  plan folder (`.do-it/plan/` in the do-it home, which is the main checkout's `.do-it/`, shared by every
+  worktree). build-report reads `brand.json` from the same folder.
+- **OH1-03** The planit-guard PreToolUse hook consults the active folder, the new folder and every legacy
+  folder, so a PRD/epic write is protected whichever folder holds the run. The resolver is imported lazily
+  inside the fail-open block.
+- **OH1-04** OKF frontmatter on generated documents: `references/templates.md` gains the profile and a type
+  table (PRD, Epic, Contract, Kickoff, Shared Context, Design Doc, Plan Review, Test Contract), and the
+  CONTRACT, KICKOFF, PLAN-REVIEW, PRD, epics and design-doc skeletons start with it. `gate-check preflight`
+  stamps `ENV-FACTS.md` (`type: Environment Facts`, `x-do-it-run` from `DO_IT_RUN_ID` when set). The HTML
+  twin renders the body only; stamps still hash the raw file.
+- **OH1-05** The SHIPPED-LAYERS template reads the session ledger at `.agents/history/index.md`, falling
+  back to `INDEX.md`. plan-it has no code that reads the ledger; this is the prose the model follows.
+- **OH1-06** Tests: `tests/one-home/one-home.test.mjs` (legacy-only, migrated, fresh, R5 READINESS-only,
+  archive/runs in both layouts, git worktree shares the main home, a sub-directory contract stays v2 inside a
+  repo, `DO_IT_PROJECT_DIR` and host project-dir anchoring, guard in both layouts, brand, frontmatter
+  stripping), `tests/one-home/okf-stamped.test.mjs` (every gate-check verb and status-from-plan give the same
+  verdict on an OKF-stamped package) and `tests/one-home/grep-gate.test.mjs` (no shipped file writes to
+  `.plan-it/` or `.taskstate/` outside legacy-compat code). All run in the contract judge. The static test
+  fixtures moved from `.plan-it/` to `.do-it/plan/`, so the whole contract suite now runs the new layout.
+
+### Changed
+- SKILL.md, `references/*.md`, README and `machine.json` (`meta.stateFile`, the `state` guard usage) name
+  `.do-it/plan/`; the resume command is `gate-check state --dir .`. `.taskstate/<prd>/` in the playbooks is
+  now `.do-it/build/state/<prd>/`.
+- A run root found by climbing from a positional `freeze <CONTRACT.md>` must be a checkout toplevel (or
+  outside git): inside a repo every sub-directory resolves to the same home, so a freestanding contract in a
+  sub-directory stays v2 as before. With no `--dir`, the resolver's own anchor applies (`DO_IT_PROJECT_DIR`,
+  else the current directory); the guard anchors at the hook's `cwd`, with `DO_IT_PROJECT_DIR` (or the host's
+  project dir when it is a git checkout) applied by the resolver's A5 rule.
+- `T-E3-11` allows the one vendored relative import (`./lib/do-it-paths.mjs`, itself node: builtins only).
+
+### Legacy
+- A sub-project with its own `.plan-it/` (the nearest one walking up from the current directory, below the
+  repo toplevel) keeps using it, and `do-it migrate` leaves it in place; gate-check prints
+  `sub-project plan folder <dir> in use` once per run (the resolver's `stageNotice`). Such a sub-project
+  directory is also a valid run root for a positional `freeze`.
+- A repo nested under the session folder keeps its own plan folder (A5). The guard hands the host's project
+  dir to the resolver as `DO_IT_PROJECT_DIR`, and only when that dir is a git checkout.
+- Projects not yet migrated keep their old folder (`.plan-it/`) until `do-it migrate`; the scripts pick the
+  right one per folder, never per file, and print `legacy folder <dir> in use — run do-it migrate` once per
+  run on stderr. A `.do-it/plan/` that holds only the spine's `READINESS.json` does not count as in use.
+- Test fixtures inside this repo are resolved as their own projects through a git ceiling at `tests/`
+  (`tests/lib/isolate-fixtures.mjs`); without it the resolver would anchor them at this repo's main checkout.
+
 ## 5.4.0 — 2026-12-17
 
 Minor release. plan-it hides its own `/plan-it` entry from the slash menu when the do-it conductor is

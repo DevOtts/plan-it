@@ -4,6 +4,7 @@
 // T-V4A3-07 — javascript: link and attribute-quote breakout: no href="javascript: and no
 // onmouseover= attribute anywhere in the file.
 // T-V4A3-11 — re-parsing the WRITTEN file (not the in-memory buffer) holds the same result.
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import fs from 'node:fs';
 import path from 'node:path';
 import { runRenderer, fixturesRoot, tmpDir, assert, report } from './lib/helpers.mjs';

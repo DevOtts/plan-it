@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // T-V4A3-08 — every var(--token) referenced in the assembled <style> is declared in the
 // bare, un-themed :root block.
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import fs from 'node:fs';
 import path from 'node:path';
 import { runRenderer, fixturesRoot, tmpDir, assert, report } from './lib/helpers.mjs';

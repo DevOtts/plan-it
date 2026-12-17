@@ -20,4 +20,4 @@ All epic tests green, merged to main, STATUS board updated.
 
 ## Changelog
 
-- v1.0 (2026-07-08, Fernando Ott) — initial freeze; deliberately no RUN-POLICY section.
+- v1.0 (2026-07-08, Example Owner) — initial freeze; deliberately no RUN-POLICY section.

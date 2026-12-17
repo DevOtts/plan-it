@@ -54,12 +54,12 @@ const CASES = [
   },
   {
     name: "do-it 1.0.1 package, no adversarial wave declared",
-    input: { tasks: 16, epics: 3, waves: 4, flags: { ...HST_FLAGS, owner_gated: "version bump, release and visibility need Fernando" } },
+    input: { tasks: 16, epics: 3, waves: 4, flags: { ...HST_FLAGS, owner_gated: "version bump, release and visibility need Example Owner" } },
     level: "full", score: 7, kinds: ["wave", "wave", "wave", "adversarial", "pre-merge", "pre-release"],
   },
   {
     name: "worked example: do-it 1.0.1 package, adversarial wave W3 folds into its boundary",
-    input: { tasks: 16, epics: 3, waves: 4, adversarial_wave: "W3", flags: { ...HST_FLAGS, owner_gated: "version bump, release and visibility need Fernando" } },
+    input: { tasks: 16, epics: 3, waves: 4, adversarial_wave: "W3", flags: { ...HST_FLAGS, owner_gated: "version bump, release and visibility need Example Owner" } },
     level: "full", score: 7, kinds: ["wave", "wave", "adversarial", "pre-merge", "pre-release"], at2: "after W3",
   },
   {

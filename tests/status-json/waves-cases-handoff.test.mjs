@@ -1,6 +1,7 @@
 // Waves, case->task mapping and handoff on generated boards (H-12, H-13, H-14).
 // DOIT_STATUS_WRITE=<status-write.mjs> node --test tests/status-json/*.test.mjs
 // All material below is synthetic.
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";

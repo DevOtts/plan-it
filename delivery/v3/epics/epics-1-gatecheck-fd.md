@@ -202,7 +202,7 @@ T-A3-A1..A4 pass + C-W1-02 fail-closed (`node tests/run-contract.mjs`
 |---|---|---|---|---|---|
 | T-A3-A1 | @case-machine | [REAL] Target repo CLAUDE.md already has the block → `testconv` exits 0, emits receipt into state.json | `node scripts/gate-check.mjs testconv --dir tests/fixtures/v3/conventions-present` | `tests/fixtures/v3/conventions-present/` | A1 |
 | T-A3-A2 | @case-machine | [REAL] No block present → `testconv` exits 2 with research→ask→REGISTER instruction; GROUNDED rejected until receipt exists | `node scripts/gate-check.mjs testconv --dir tests/fixtures/v3/no-conventions` | `tests/fixtures/v3/no-conventions/` | A2 |
-| T-A3-A3 | @case-machine | [REAL] Receipt present but CLAUDE.md block later deleted → `gate-check state` flags stale receipt | `node scripts/gate-check.mjs state tests/fixtures/v3/conventions-stale/.plan-it/state.json` | `tests/fixtures/v3/conventions-stale/` | A3 |
+| T-A3-A3 | @case-machine | [REAL] Receipt present but CLAUDE.md block later deleted → `gate-check state` flags stale receipt | `node scripts/gate-check.mjs state tests/fixtures/v3/conventions-stale/.do-it/plan/state.json` | `tests/fixtures/v3/conventions-stale/` | A3 |
 | T-A3-A4 | @case-machine | [REAL] User declines registration → receipt records `declined-by-user` + date; gate passes | `node scripts/gate-check.mjs testconv --dir tests/fixtures/v3/conventions-declined` | `tests/fixtures/v3/conventions-declined/` | A4 |
 | C-W1-02 | @case-machine | [REAL] Conventions block write is idempotent — running discovery twice yields exactly one fenced block | `node tests/v3/conventions-idempotent.mjs` | n/a — script-managed temp dir | C-W1-02 |
 
@@ -256,8 +256,8 @@ re-verification
 | C-W5-02 | @case-machine | [REAL] `reconcile` flags PRD requirement with no covering epic (orphan) | `node scripts/gate-check.mjs reconcile --dir tests/fixtures/v3/orphan-req` | `tests/fixtures/v3/orphan-req/` | C-W5-02 |
 | C-W5-03 | @case-machine | [REAL] `reconcile` flags epic with zero contract cases | `node scripts/gate-check.mjs reconcile --dir tests/fixtures/v3/epic-no-cases` | `tests/fixtures/v3/epic-no-cases/` | C-W5-03 |
 | C-W5-04 | @case-machine | [REAL] `reconcile` runs standalone AND is invoked automatically inside `handoff` | `node tests/v3/reconcile-embedded.mjs` | `tests/fixtures/v3/reconcile-embed-check/` | C-W5-04 |
-| T-A4-B1 | @case-machine | [REAL] G2_ANSWERED without `delivery/TEST-CONTRACT-REVIEW.md` on disk → rejected | `node scripts/gate-check.mjs state tests/fixtures/v3/no-review-file/.plan-it/state.json` | `tests/fixtures/v3/no-review-file/` | B1 |
-| T-A4-B2 | @case-machine | [REAL] Review file present but lacks the user-ack line (`Reviewed-by: <name> <date>`) → rejected | `node scripts/gate-check.mjs state tests/fixtures/v3/review-no-ack/.plan-it/state.json` | `tests/fixtures/v3/review-no-ack/` | B2 |
+| T-A4-B1 | @case-machine | [REAL] G2_ANSWERED without `delivery/TEST-CONTRACT-REVIEW.md` on disk → rejected | `node scripts/gate-check.mjs state tests/fixtures/v3/no-review-file/.do-it/plan/state.json` | `tests/fixtures/v3/no-review-file/` | B1 |
+| T-A4-B2 | @case-machine | [REAL] Review file present but lacks the user-ack line (`Reviewed-by: <name> <date>`) → rejected | `node scripts/gate-check.mjs state tests/fixtures/v3/review-no-ack/.do-it/plan/state.json` | `tests/fixtures/v3/review-no-ack/` | B2 |
 | T-A4-B3 | @case-machine | [REAL] Phase-9 per-epic contracts: every draft case ID maps to ≥1 binding case or a decisions.md drop entry — `gate-check handoff` verifies the map | `node scripts/gate-check.mjs reconcile --dir tests/fixtures/v3/draft-case-orphan` | `tests/fixtures/v3/draft-case-orphan/` | B3 |
 
 ---

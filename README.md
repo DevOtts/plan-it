@@ -193,7 +193,7 @@ shell" pattern to the pipeline itself:
 | Piece | What it is |
 |---|---|
 | `machine.json` | The pipeline as an explicit XState v5-compatible statechart — 25 states (4.0.0), 5 human gates (G0 anamnesis · G1 scope · G2 decisions · G3 freeze · G4 plan review), guarded transitions, an amendment self-loop. Paste it into [stately.ai/viz](https://stately.ai/viz) to see it. |
-| `.plan-it/<slug>.state.json` (named run; the generic `state.json` is still accepted) | Every run persists its position: current state, gate approvals (owner + date), contract version, verified-artifact registry. Crash, compaction, or a fresh session → resume from the machine, not the transcript. |
+| `.do-it/plan/<slug>.state.json` (named run; the generic `state.json` is still accepted) | Every run persists its position: current state, gate approvals (owner + date), contract version, verified-artifact registry. Crash, compaction, or a fresh session → resume from the machine, not the transcript. |
 | `scripts/gate-check.mjs` | The guards as exit codes (zero-dep Node): `verify` (idle ≠ delivered), `freeze` (no contract → no squads), `handoff` (consistency lint), `state` (gates recorded). A non-zero exit blocks the transition. |
 
 The fuzzy phases — discovery, synthesis, authoring, judgment — stay
@@ -210,6 +210,23 @@ deliverables while the run's CONTRACT is unfrozen — the rule stops being an
 instruction the model follows and becomes something the harness refuses, with
 the deny reason (and the fix) returned to the model. Fail-open by design: it
 never interferes with non-plan-it work.
+
+## Where files go
+
+plan-it keeps its run state in the do-it home, one folder per stage:
+
+| Path | What |
+|---|---|
+| `.do-it/plan/state.json`, `.do-it/plan/<slug>.state.json` | the run state (git-ignored) |
+| `.do-it/plan/done/` | archived runs (`gate-check archive`) |
+| `.do-it/plan/brand.json` | the brand the HTML twins use |
+| `delivery/`, `docs/` (or the run's `deliveryRoot`) | the package itself: PRDs, epics, CONTRACT, KICKOFF … |
+
+`.do-it/` sits at the main checkout of the project's git repo, so every worktree shares it (outside git:
+the project folder). `DO_IT_HOME` overrides it. Projects not yet migrated keep their old folder
+(`.plan-it/`) until `do-it migrate`; the scripts pick the right one and say so once per run. Every
+Markdown document plan-it generates starts with OKF frontmatter (`type: PRD`, `Epic`, `Contract` …,
+see `references/templates.md`).
 
 ## The Test Contract
 
