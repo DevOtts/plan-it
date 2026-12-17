@@ -368,7 +368,7 @@ mechanic as the G2 "answer by number" convention already in use>
 Once every Open row is ruled, the answered rows promote into `GATE.md`
 (next) as the build-time autonomy contract — DECISIONS.md is the
 *planning-time* queue, GATE.md is the *build-time* contract; they share
-row content but serve different readers (Fernando during planning vs. the
+row content but serve different readers (the owner during planning vs. the
 orchestrator during build).
 
 ### `GATE.md` — the autonomy contract (build-time)
