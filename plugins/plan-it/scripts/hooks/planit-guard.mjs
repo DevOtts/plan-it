@@ -18,7 +18,7 @@
  * Authored by DevOtts (https://github.com/DevOtts).
  */
 import { readFileSync, existsSync, readdirSync, realpathSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, resolve, dirname } from "node:path";
 
 const DELIVERABLE_RE = /(^|[\\/])(prds?|epics?)[\\/]|(^|[\\/])(prd|epics?)-[^\\/]*\.md$/i;
 // A bare filename match for either shape: "state.json" (generic) or
@@ -115,17 +115,22 @@ try {
   // resolver's active folder, then the new folder, then every legacy folder (so
   // a deliverable stays protected in a migrated AND an un-migrated project). The
   // resolver is imported lazily inside the try, so a missing copy fails open.
-  // Anchor (one-home CONTRACT §2): DO_IT_PROJECT_DIR (read by the resolver), else this host's project dir,
-  // else the hook's cwd — so a session that cd'd into a nested repo still guards its own run.
-  const hostProject = !process.env.DO_IT_PROJECT_DIR && process.env.CLAUDE_PROJECT_DIR ? process.env.CLAUDE_PROJECT_DIR : null;
-  const runRoot = resolve(cwd, process.env.DO_IT_PROJECT_DIR || hostProject || cwd);
+  // Anchor (one-home CONTRACT §2, amendment A5): the hook's cwd, with the host's project dir handed to the
+  // resolver as DO_IT_PROJECT_DIR (never as an explicit project) and only when it is a git checkout, so a
+  // session that cd'd into a nested repo or sub-project guards THAT repo's (or sub-project's) plan.
+  let runRoot = resolve(cwd);
   const planDirs = [];
   try {
     const dip = await import("../lib/do-it-paths.mjs");
-    const o = hostProject ? { project: hostProject, cwd } : { cwd };
-    planDirs.push(dip.stageDirActive("plan", o).dir, dip.stageDir("plan", o), ...dip.legacyDirs("plan", o));
+    const env = { ...process.env };
+    const host = env.CLAUDE_PROJECT_DIR;
+    if (!env.DO_IT_PROJECT_DIR && host && dip.resolveProject({ project: host, cwd: host }).git) env.DO_IT_PROJECT_DIR = host;
+    const o = { cwd, env };
+    const active = dip.stageDirActive("plan", o);
+    runRoot = active.nested ? dirname(active.dir) : dip.resolveProject(o).project;
+    planDirs.push(active.dir, dip.stageDir("plan", o), ...dip.legacyDirs("plan", o));
   } catch {
-    /* resolver unavailable: fall back to the project-local folders below */
+    /* resolver unavailable: fall back to the cwd-local folders below */
   }
   planDirs.push(join(runRoot, ".do-it", "plan"), join(runRoot, ".plan-it")); // one-home: legacy-compat
   const seen = new Set();

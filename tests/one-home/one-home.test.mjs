@@ -222,17 +222,74 @@ test('OH-14 with no --dir, DO_IT_PROJECT_DIR anchors the plan folder (a cd into 
   assert.match(r.out, /"mine"/);
 });
 
-test('OH-15 the guard anchors at the host project dir when the hook cwd is a nested folder', () => {
-  const proj = tmp();
-  write(join(proj, '.do-it', 'plan', 'state.json'), stateJson());
-  const nested = join(proj, 'services', 'api');
+test('OH-15 the guard anchors at the host project dir (a git checkout) when the hook cwd is a nested folder', () => {
+  const { main } = gitRepo();
+  write(join(main, '.do-it', 'plan', 'state.json'), stateJson());
+  const nested = join(main, 'services', 'api');
   mkdirSync(nested, { recursive: true });
   for (const G of GUARDS) {
     const r = spawnSync('node', [G], {
       encoding: 'utf8',
-      env: { ...ENV, CLAUDE_PROJECT_DIR: proj },
-      input: JSON.stringify({ tool_name: 'Write', cwd: nested, tool_input: { file_path: join(proj, 'delivery', 'prds', 'prd-1.md'), content: 'x' } }),
+      env: { ...NOCEIL, CLAUDE_PROJECT_DIR: main },
+      input: JSON.stringify({ tool_name: 'Write', cwd: nested, tool_input: { file_path: join(main, 'delivery', 'prds', 'prd-1.md'), content: 'x' } }),
     });
     assert.match(r.stdout, /"deny"/, G);
+  }
+});
+
+test('OH-16 A4: a sub-project with its own .plan-it uses that folder (nested), from inside it or via --dir', () => {
+  const { main } = gitRepo();
+  write(join(main, '.do-it', 'plan', 'state.json'), stateJson({ state: 'intake' }));
+  const sub = join(main, 'Standards');
+  write(join(sub, '.plan-it', 'state.json'), stateJson({ state: 'discovery' }));
+  const deep = join(sub, 'notes');
+  mkdirSync(deep, { recursive: true });
+  const fromInside = gcIn(['state', '--dir', sub], deep);
+  assert.equal(fromInside.code, 0, fromInside.out);
+  assert.match(fromInside.out, /discovery/);
+  assert.match(fromInside.out, /sub-project plan folder .*Standards\/\.plan-it in use/);
+  const runs = gcIn(['runs', '--json'], deep);
+  assert.match(runs.out, /"discovery"/, 'no --dir: the nearest .plan-it from cwd wins');
+  gcIn(['testconv', '--dir', sub, '--decline'], main);
+  assert.equal(JSON.parse(readFileSync(join(sub, '.plan-it', 'state.json'), 'utf8')).testConventions.declined, true);
+  assert.equal(JSON.parse(readFileSync(join(main, '.do-it', 'plan', 'state.json'), 'utf8')).testConventions, undefined);
+  // a contract at the sub-project's canonical delivery path is backed by the sub-project's run
+  write(join(sub, 'delivery', 'CONTRACT.md'), readFileSync(join(ROOT, 'tests', 'fixtures', 'contract-good.md'), 'utf8'));
+  const fr = gcIn(['freeze', join(sub, 'delivery', 'CONTRACT.md')], main);
+  assert.equal(fr.code, 1, fr.out);
+  assert.match(fr.out, /C-W1-03: casesReviewed !== true in .*Standards\/\.plan-it\/state\.json/);
+});
+
+test('OH-17 A5: a repo nested under the session folder keeps its own plan folder', () => {
+  const session = tmp('planit-onehome-session-');
+  const repo = join(session, 'app');
+  mkdirSync(repo);
+  execFileSync('git', ['init', '-q'], { cwd: repo, env: NOCEIL });
+  write(join(repo, '.do-it', 'plan', 'app.state.json'), stateJson({ state: 'done' }));
+  write(join(session, '.do-it', 'plan', 'outer.state.json'), stateJson({ state: 'done' }));
+  const r = gcIn(['runs', '--json'], repo, { ...NOCEIL, DO_IT_PROJECT_DIR: session });
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /"app"/);
+  assert.doesNotMatch(r.out, /"outer"/);
+});
+
+test('OH-18 the guard protects a nested sub-project plan folder', () => {
+  const { main } = gitRepo();
+  write(join(main, '.do-it', 'plan', 'state.json'), stateJson({ contract: { version: '1.0', path: 'delivery/CONTRACT.md' } }));
+  const sub = join(main, 'Standards');
+  write(join(sub, '.plan-it', 'state.json'), stateJson());
+  for (const G of GUARDS) {
+    const r = spawnSync('node', [G], {
+      encoding: 'utf8',
+      env: { ...NOCEIL, CLAUDE_PROJECT_DIR: main },
+      input: JSON.stringify({ tool_name: 'Write', cwd: sub, tool_input: { file_path: join(sub, 'delivery', 'prds', 'prd-1.md'), content: 'x' } }),
+    });
+    assert.match(r.stdout, /"deny"/, `${G}: the sub-project's unfrozen run governs`);
+    const top = spawnSync('node', [G], {
+      encoding: 'utf8',
+      env: { ...NOCEIL, CLAUDE_PROJECT_DIR: main },
+      input: JSON.stringify({ tool_name: 'Write', cwd: main, tool_input: { file_path: join(main, 'delivery', 'prds', 'prd-1.md'), content: 'x' } }),
+    });
+    assert.equal(top.stdout, '', `${G}: the repo's own frozen run allows`);
   }
 });
