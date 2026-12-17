@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // T-V4A1-02 / T-V4A1-03 — schema/kind required under --strict; LEGACY without it.
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import fs from 'node:fs';
 import path from 'node:path';
 import { runRenderer, fixturesRoot, tmpDir, assert, report } from './lib/helpers.mjs';

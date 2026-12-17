@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // T-V4A1-13 (AMD-9) — a manifest stored in a subfolder still stamps twin-relative relpaths,
 // never manifest-relative ones (CONTRACT §4.3).
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';

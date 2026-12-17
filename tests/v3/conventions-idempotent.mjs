@@ -17,6 +17,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";

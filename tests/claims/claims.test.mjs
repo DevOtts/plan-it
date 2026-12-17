@@ -1,4 +1,5 @@
 // T-L1-01..05 (+ L1-04 handoff wiring, doc-it-missing behaviour of `claims`).
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import test from "node:test";
 import assert from "node:assert/strict";
 import { gc, tmp, write, join, LEDGER_HEAD, docItCli, noDocItEnv, ROOT } from "../lib/trust-helpers.mjs";

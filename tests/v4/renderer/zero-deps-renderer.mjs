@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // T-V4A4-05 — build-report.mjs and every tests/v4/renderer/*.mjs import only node: builtins
 // or a same-lane relative path (G-2).
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import fs from 'node:fs';
 import path from 'node:path';
 import { repoRoot, assert, report } from './lib/helpers.mjs';

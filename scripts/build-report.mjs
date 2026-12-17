@@ -14,6 +14,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { stageDirActive } from './lib/do-it-paths.mjs';
 
 export const RENDERER_VERSION = '4.0.0';
 
@@ -28,6 +29,32 @@ const __dirname = path.dirname(__filename);
 // ---------------------------------------------------------------------------
 // Small helpers
 // ---------------------------------------------------------------------------
+
+// do-it one-home (CONTRACT §3/§5): the plan stage folder for a base directory, decided per folder by the
+// vendored resolver. Projects not yet migrated keep their old folder until `do-it migrate`.
+let legacyNoticed = false;
+export function planStageDir(base) {
+  try {
+    const r = stageDirActive('plan', { project: base, cwd: base });
+    if (r.legacy && !legacyNoticed) {
+      legacyNoticed = true;
+      process.stderr.write(`legacy folder ${r.dir} in use — run do-it migrate\n`);
+    }
+    return r.dir;
+  } catch {
+    return path.join(base, '.do-it', 'plan');
+  }
+}
+
+// OKF documents (one-home CONTRACT §7) start with a YAML frontmatter block. It is metadata, not prose:
+// the rendered twin shows the body only. Hashes are still taken over the raw file bytes.
+export function stripFrontmatter(text) {
+  const s = String(text);
+  if (!/^---\r?\n/.test(s)) return s;
+  const m = s.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+  if (!m || !/^type:\s*\S/m.test(m[1])) return s;
+  return s.slice(m[0].length).replace(/^(?:\r?\n)+/, '');
+}
 
 export function sha256(bufOrStr) {
   return crypto.createHash('sha256').update(bufOrStr).digest('hex');
@@ -284,7 +311,8 @@ export function resolveBrand({ brandFlag, manifestDir, cwd }) {
   }
   if (brandFlag !== 'default') {
     for (const base of bases) {
-      const p = path.join(base, '.plan-it', 'brand.json');
+      // do-it one-home: the plan stage folder (.do-it/plan, or a not-yet-migrated project's legacy folder).
+      const p = path.join(planStageDir(base), 'brand.json');
       if (fs.existsSync(p)) return loadBrandFile(p, cwd);
     }
     for (const base of bases) {
@@ -560,7 +588,7 @@ export function readEmbed(relPath, bases) {
   for (const base of bases) {
     const p = path.join(base, relPath);
     if (fs.existsSync(p) && fs.statSync(p).isFile()) {
-      return { content: fs.readFileSync(p, 'utf-8'), absPath: p };
+      return { content: stripFrontmatter(fs.readFileSync(p, 'utf-8')), absPath: p };
     }
   }
   return null;

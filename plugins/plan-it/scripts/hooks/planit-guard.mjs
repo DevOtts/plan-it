@@ -3,8 +3,10 @@
  * planit-guard — v2.1 hard enforcement of Rule 1 (Claude Code PreToolUse hook).
  *
  * Blocks Write/Edit calls that create or modify PRD/epic deliverables while the
- * active plan-it run's CONTRACT is not frozen (.plan-it/state.json has
- * contract.version == null). This turns "no frozen CONTRACT → no parallel
+ * active plan-it run's CONTRACT is not frozen (the plan state file has
+ * contract.version == null). Plan state lives in .do-it/plan/ (do-it one-home);
+ * a project not yet migrated keeps its old folder until `do-it migrate`. The
+ * guard reads BOTH, so a run is protected whichever folder holds its state. This turns "no frozen CONTRACT → no parallel
  * planning" from a skill instruction into something the harness refuses.
  *
  * Protocol: hook JSON on stdin; deny = JSON on stdout with permissionDecision
@@ -15,7 +17,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
-import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, realpathSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const DELIVERABLE_RE = /(^|[\\/])(prds?|epics?)[\\/]|(^|[\\/])(prd|epics?)-[^\\/]*\.md$/i;
@@ -109,9 +111,35 @@ try {
 
   const cwd = input.cwd ?? process.cwd();
 
+  // do-it one-home: the plan state folders to consult, in priority order — the
+  // resolver's active folder, then the new folder, then every legacy folder (so
+  // a deliverable stays protected in a migrated AND an un-migrated project). The
+  // resolver is imported lazily inside the try, so a missing copy fails open.
+  const planDirs = [];
+  try {
+    const dip = await import("../lib/do-it-paths.mjs");
+    const o = { project: cwd, cwd };
+    planDirs.push(dip.stageDirActive("plan", o).dir, dip.stageDir("plan", o), ...dip.legacyDirs("plan", o));
+  } catch {
+    /* resolver unavailable: fall back to the project-local folders below */
+  }
+  planDirs.push(join(cwd, ".do-it", "plan"), join(cwd, ".plan-it")); // one-home: legacy-compat
+  const seen = new Set();
+  const dirs = planDirs.filter((d) => {
+    let k = resolve(d);
+    try {
+      k = realpathSync(d);
+    } catch {
+      /* missing folder: key by its resolved path */
+    }
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+
   // v4 D-B7: resolve the GOVERNING run by longest run.deliveryRoot path-prefix
-  // across every named state file in .plan-it/ (excluding archived
-  // .plan-it/done/, a plain non-recursive readdir never descends there
+  // across every named state file in the plan dirs (excluding archived
+  // done/, a plain non-recursive readdir never descends there
   // anyway); falls back to the legacy docs/implementation/<name>/ match, then
   // the generic file, then allow. Fixes: a write under a named run's
   // deliveryRoot was denied by an unrelated unfrozen run's generic file
@@ -119,18 +147,18 @@ try {
   // plan-it-guard-hook-wrong-state-file-on-named-runs.md) — the resolution is
   // asserted identical in BOTH shipped copies of this file (adversarial-verify).
   function resolveGoverningStateFile() {
-    const planItDir = join(cwd, ".plan-it");
     const absFile = resolve(cwd, filePath);
     let best = null;
     let bestLen = -1;
-    let entries;
-    try {
-      entries = readdirSync(planItDir).filter((e) => STATE_FILE_NAME_RE.test(e));
-    } catch {
-      entries = [];
+    const entries = [];
+    for (const d of dirs) {
+      try {
+        for (const e of readdirSync(d)) if (STATE_FILE_NAME_RE.test(e)) entries.push(join(d, e));
+      } catch {
+        /* folder absent */
+      }
     }
-    for (const e of entries) {
-      const p = join(planItDir, e);
+    for (const p of entries) {
       let st;
       try {
         st = JSON.parse(readFileSync(p, "utf8"));
@@ -150,12 +178,17 @@ try {
 
     const programMatch = filePath.match(/(^|[\\/])docs[\\/]implementation[\\/]([^\\/]+)[\\/]/i);
     if (programMatch) {
-      const namedStatePath = join(cwd, ".plan-it", `${programMatch[2]}.state.json`);
-      if (existsSync(namedStatePath)) return namedStatePath;
+      for (const d of dirs) {
+        const namedStatePath = join(d, `${programMatch[2]}.state.json`);
+        if (existsSync(namedStatePath)) return namedStatePath;
+      }
     }
 
-    const genericPath = join(cwd, ".plan-it", "state.json");
-    return existsSync(genericPath) ? genericPath : null;
+    for (const d of dirs) {
+      const genericPath = join(d, "state.json");
+      if (existsSync(genericPath)) return genericPath;
+    }
+    return null;
   }
 
   const statePath = resolveGoverningStateFile();

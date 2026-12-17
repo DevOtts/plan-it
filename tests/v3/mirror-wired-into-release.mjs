@@ -22,6 +22,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

@@ -2,6 +2,7 @@
 // tests/v3/pluginlint.mjs — combined harness for T-C2-01..04 (EC-D7 pluginlint).
 // Each violating fixture must FAIL with the right named reason; the real
 // plugins/plan-it tree is the passing control. Exit 0 = all expectations hold.
+import "../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { spawnSync } from "node:child_process";
 
 const GATE = "scripts/gate-check.mjs";

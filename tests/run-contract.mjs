@@ -3,6 +3,7 @@
  * plan-it v2.0 Test Contract runner — the 20 binding cases from delivery/v2/PRD.md §7.
  * Zero deps. Exit 0 only when 100% pass.
  */
+import "./lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { readFileSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -237,10 +238,15 @@ t("T-E3-09", "handoff catches an epic with no Test Contract block", () => {
 
 t("T-E3-11", "gate-check.mjs imports node: builtins only (zero npm deps)", () => {
   const src = readFileSync(GC, "utf8");
+  // do-it one-home: the vendored resolver ./lib/do-it-paths.mjs is the one allowed relative import; it is
+  // itself zero-dependency (node: builtins only), checked here too.
+  const VENDORED = "./lib/do-it-paths.mjs";
   for (const m of src.matchAll(/from\s+"([^"]+)"|import\("([^"]+)"\)|require\("([^"]+)"\)/g)) {
     const spec = m[1] ?? m[2] ?? m[3];
-    assert(spec.startsWith("node:"), `non-builtin import: ${spec}`);
+    assert(spec.startsWith("node:") || spec === VENDORED, `non-builtin import: ${spec}`);
   }
+  const lib = readFileSync(join(ROOT, "scripts", "lib", "do-it-paths.mjs"), "utf8");
+  for (const m of lib.matchAll(/from\s+['"]([^'"]+)['"]/g)) assert(m[1].startsWith("node:"), `vendored resolver imports ${m[1]}`);
 });
 
 // ---------- E6 (v2.1): planit-guard hook ----------
@@ -279,7 +285,7 @@ t("T-E6-03", "guard allows non-deliverable writes with contract unfrozen", () =>
   assert(out === "", `expected allow (no output), got: ${out}`);
 });
 
-t("T-E6-04", "guard fails open when no .plan-it/state.json exists", () => {
+t("T-E6-04", "guard fails open when no plan state file exists (.do-it/plan/ or legacy .plan-it/)", () => {
   const cwd = mkdtempSync(join(tmpdir(), "planit-"));
   const out = runGuard({ tool_name: "Write", cwd, tool_input: { file_path: join(cwd, "prds/prd-1.md") } });
   assert(out === "", `expected allow (no output), got: ${out}`);
@@ -353,16 +359,16 @@ t("T-L2-03", "handoff ignores the T-<EID>-NN legend and counts [REAL] rows packa
 // ---------- E4: doc checks ----------
 t("T-E4-01", "SKILL.md wires the deterministic core + keeps attribution", () => {
   const text = readFileSync(join(ROOT, "SKILL.md"), "utf8");
-  for (const needle of ["machine.json", ".plan-it/state.json", "gate-check", "model the confusing parts", "author: DevOtts"]) {
+  for (const needle of ["machine.json", ".do-it/plan/state.json", "gate-check", "model the confusing parts", "author: DevOtts"]) {
     assert(text.toLowerCase().includes(needle.toLowerCase()), `SKILL.md missing "${needle}"`);
   }
   assert(text.includes("_Authored by [DevOtts](https://github.com/DevOtts)._"), "footer attribution missing");
 });
 
 // ---------- E5: packaging ----------
-t("T-E5-01", "plugin.json version is 5.4.0 and hooks.json is valid", () => {
+t("T-E5-01", "plugin.json version is 5.5.0 and hooks.json is valid", () => {
   const pj = JSON.parse(readFileSync(join(ROOT, "plugins/plan-it/.claude-plugin/plugin.json"), "utf8"));
-  assert(pj.version === "5.4.0", `version is ${pj.version}`);
+  assert(pj.version === "5.5.0", `version is ${pj.version}`);
   const hooks = JSON.parse(readFileSync(join(ROOT, "plugins/plan-it/hooks/hooks.json"), "utf8"));
   const pre = hooks.hooks?.PreToolUse;
   assert(Array.isArray(pre) && pre.length > 0, "no PreToolUse hooks declared");
@@ -661,8 +667,10 @@ function printSection(label, { pending, manual, outcomes }) {
 
 // ---------- do-it 1.1 (L1 claim ledger, V1 grounding preflight, K2-03 doc-it-missing) ----------
 // node:test suites; a skipped case (doc-it CLI absent) prints IMPLEMENTED-NOT-VERIFIED and is not a pass.
-t("T-L1/V1/K2", "claims, preflight and doc-it-missing node:test suites all pass", () => {
-  const r = spawnSync("node", ["--test", "--test-reporter=tap", "tests/claims/*.test.mjs", "tests/preflight/*.test.mjs", "tests/doc-it-missing/*.test.mjs", "tests/plugin/menu-visibility.test.mjs"], { cwd: ROOT, encoding: "utf8" });
+// do-it one-home (5.5.0): the vendored resolver (tests/paths) and the one-home legacy + grep-gate suites
+// (tests/one-home) run in the same node:test pass.
+t("T-L1/V1/K2", "claims, preflight, doc-it-missing and one-home node:test suites all pass", () => {
+  const r = spawnSync("node", ["--test", "--test-reporter=tap", "tests/claims/*.test.mjs", "tests/preflight/*.test.mjs", "tests/doc-it-missing/*.test.mjs", "tests/plugin/menu-visibility.test.mjs", "tests/paths/*.test.mjs", "tests/one-home/*.test.mjs"], { cwd: ROOT, encoding: "utf8" });
   assert(r.status === 0, `node --test failed:\n${(r.stdout + r.stderr).slice(-1500)}`);
   // node --test exits 0 with skips: parse them, a skipped case is not a pass (D2).
   const out = r.stdout + r.stderr;

@@ -9,6 +9,7 @@
  *
  * Authored by DevOtts (https://github.com/DevOtts).
  */
+import "../../lib/isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { lintVerifyColumn } from "../../../plugins/plan-it/skills/plan-it/scripts/gate-check.mjs";
 
 const table = (id) => [

@@ -1,4 +1,5 @@
 // Shared helpers for the do-it 1.1 L1/V1/K2 tests (zero deps).
+import "./isolate-fixtures.mjs"; // one-home: fixtures resolve as their own projects
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, cpSync, existsSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir, homedir } from "node:os";
