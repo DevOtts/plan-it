@@ -19,6 +19,7 @@ installed and enabled, because do-it then offers it as `/do-it:plan-it`. IDs are
 
 ### Unchanged
 - Standalone installs (no do-it) keep `/plan-it` exactly as before.
+- **Whole-repo installs.** When a marketplace installs the whole repo (the do-it `devotts` marketplace does), the plugin root is the repo root and the loaded skill is the root `SKILL.md`. A repo-root `hooks/hooks.json` now registers the same script, and the hook also toggles the root `SKILL.md` when its `name` matches. Checked in real sessions: hidden while do-it is enabled, restored after it is disabled.
 
 ## 5.3.0 — 2026-11-08
 
