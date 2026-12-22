@@ -13,10 +13,9 @@ import { buildPlan, caseCheck, composeCheck } from "../../plugins/plan-it/script
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, "..", "fixtures", "status-json");
 const CLI = path.join(HERE, "..", "..", "plugins", "plan-it", "scripts", "status-from-plan.mjs");
-const WRITER_CANDIDATES = [
-  "<workspace>/build-it-wt/r1-recheck/plugins/build-it/scripts/status/status-write.mjs",
-  "<workspace>/build-it/plugins/build-it/scripts/status/status-write.mjs",
-];
+// The sibling build-it checkout (…/build-it next to this repo); DOIT_STATUS_WRITE overrides.
+const SIBLING_WRITER = path.resolve(HERE, "..", "..", "..", "build-it", "plugins", "build-it", "scripts", "status", "status-write.mjs");
+const WRITER_CANDIDATES = [SIBLING_WRITER];
 const WRITER = process.env.DOIT_STATUS_WRITE || WRITER_CANDIDATES.find((p) => fs.existsSync(p));
 // The end-to-end case needs a writer that knows `recheck` (build-it R-1).
 const SKIP_E2E = !(WRITER && fs.existsSync(WRITER))

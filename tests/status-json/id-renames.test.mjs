@@ -13,7 +13,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FIX = path.join(HERE, "..", "fixtures", "status-json");
 const CLI = path.join(HERE, "..", "..", "plugins", "plan-it", "scripts", "status-from-plan.mjs");
 const WRITER = process.env.DOIT_STATUS_WRITE
-  || "<workspace>/build-it/plugins/build-it/scripts/status/status-write.mjs";
+  || path.resolve(HERE, "..", "..", "..", "build-it", "plugins", "build-it", "scripts", "status", "status-write.mjs");
 const SKIP = fs.existsSync(WRITER) && fs.existsSync(path.join(path.dirname(WRITER), "status-render.mjs"))
   ? false : "shared writer not present";
 const env = { ...process.env, DOIT_STATUS_WRITE: WRITER };
